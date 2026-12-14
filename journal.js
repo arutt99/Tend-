@@ -1,7 +1,7 @@
 const feelings=['Stress','Boredom','Celebration','Loneliness','Social pressure','Habit','Exhaustion','Contentment']
 const letters=['A stressful day','When I’m bored','Everyone else is drinking','I’ve earned a drink','Just one','A note for any evening']
 const questions={
-morning:['What kind of father, husband and person do I want to be today?'],
+morning:['How do I want to show up for myself and the people I care about today?'],
 evening:['What am I grateful for tonight?'],
 again:['What was I looking for in that drink?','Did it give me what I was looking for?','What might I try differently next time?'],
 weekly:['What surprised me this week?','When was I most tempted?','What helped me through it?','When was I particularly present with my family?','What would I like to bring into next week?']}

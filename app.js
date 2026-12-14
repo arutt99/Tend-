@@ -21,7 +21,7 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const pad=n=>String(n).padStart(2,'0'), key=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),date=k=>new Date(k+'T12:00:00'),pretty=k=>date(k).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})
 const storageKey='stillwater.1'+location.pathname.replace(/index.html$/,'')
 let today=key(new Date()), year=+today.slice(0,4),month=+today.slice(5,7)-1, page=0,timer,toastTimer,audio,secret,salt,raw
-const blank=()=>({days:{},saved:[],why:'I’m a better dad and husband when I don’t drink.',plan:'I’ll step away, pour a glass of water and reach out to someone I trust.'})
+const blank=()=>({days:{},saved:[],why:'I want to be present for the people and moments that matter.',plan:'I’ll step away, pour a glass of water and reach out to someone I trust.'})
 let data=blank()
 const tabs=['Today','Year','Treasury','My why']
 function show(label,body){

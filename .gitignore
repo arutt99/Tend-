@@ -1,0 +1,16 @@
+# Personal journal exports and local data
+/tend-*.json
+/stillwater-*.json
+/backups/
+/exports/
+*.backup
+*.bak
+
+# Local credentials and editor/system files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
