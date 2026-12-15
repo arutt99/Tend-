@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s), main=$('main'), modal=$('dialog')
 const paths={
+Tend:'M12 22Q13 9 20 6M12 15Q2 16 2 6Q11 5 12 15M13 11Q12 2 22 2Q23 12 13 11',
+envelope:'M2 5h20v14H2zM2 5l10 8L22 5',
 Today:'M2 18h20M5 21h14M6 15a6 6 0 0 1 12 0M12 2v4M3 6l3 3m15-3-3 3M1 14h2m18 0h2',
 Year:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1',
 Treasury:'M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14',
@@ -23,7 +25,7 @@ const storageKey='stillwater.1'+location.pathname.replace(/index.html$/,'')
 let today=key(new Date()), year=+today.slice(0,4),month=+today.slice(5,7)-1, page=0,timer,toastTimer,audio,secret,salt,raw
 const blank=()=>({days:{},saved:[],why:'I want to be present for the people and moments that matter.',plan:'I’ll step away, pour a glass of water and reach out to someone I trust.'})
 let data=blank()
-const tabs=['Today','Year','Treasury','My why']
+const tabs=['Today','Year','Tend','Treasury','My why']
 function show(label,body){
 modal.className=""
 clearInterval(timer)
@@ -33,20 +35,20 @@ modal.scrollTop=0
 }
 modal.onclose=()=>{if(!modal.open)finishSession()}
 function toast(msg){clearTimeout(toastTimer);let el=$('[role=status]');el.textContent=msg;toastTimer=setTimeout(()=>el.textContent='',3000)}
-function go(n){if(n===1){viewedYear=year;month=date(today).getMonth()}page=n;finishSession();modal.close();render();scrollTo(0,0)}
+function go(n){if(n===2)tendDay=today;if(n===1){viewedYear=year;month=date(today).getMonth()}page=n;finishSession();modal.close();render();scrollTo(0,0)}
 function render(){
-document.body.className=page?'':'home'
+document.body.dataset.season=seasonIndex();document.body.className=page?'':'home'
 $('header').innerHTML=btn(enso+'Tend','go(0)','brand')+'<nav>'+tabs.map((t,i)=>btn(icon(t)+t,'go('+i+')',page===i?'active':'')).join('')+'</nav><div class="actions">'+btn(icon('bell'),'ring()','','Ring meditation bell')+btn(icon('settings'),'settings()','','Settings')+'</div>'
-main.innerHTML=[home,calendar,treasury,why][page]()+`<footer>${page?btn(icon('lotus')+' I’m having a craving','pause()','primary'):''}${year<2027?'Practice mode · A fresh calendar starts January 1, 2027':''}</footer>`
+main.innerHTML=[home,calendar,tend,treasury,why][page]()+`<footer>${page?btn(icon('lotus')+' I’m having a craving','pause()','primary'):''}${year<2027?'Practice mode · A fresh calendar starts January 1, 2027':''}</footer>`
 if(!page)paintHome()
 else $("#art").style.backgroundImage=""
 }
-function check(k){
+function check(k,simple=false){
 const d=data.days[k]||{}
 return `<small>${icon('Today')}${k===today?'Daily check-in':pretty(k)}</small><h3>${k===today?'How was today?':'How was this day?'}</h3>
 <div class="choices">${[0,1].map(i=>btn(icon(i?'drop':'leaf')+(i?'I drank':'No alcohol'),"mark('"+k+"',"+i+")",'choice '+(d.drink===i?'chosen':''))).join('')}</div>
 ${d.drink==null?'':`<p class="sub">${d.drink?'Day recorded. Your other days still count.':'Alcohol-free day recorded.'}</p>`}
-<div class="row" style="margin-top:12px">${btn(icon('edit')+(d.note?'Read or edit note':'Add a note'),"note('"+k+"')",'link')}${d.drink!=null?btn('Undo check-in',"mark('"+k+"',null)",'sub'):''}</div>${dailyExtras(k)}`
+${simple?(d.drink!=null?btn('Undo check-in',"mark('"+k+"',null)",'sub'):''):`<div class="row" style="margin-top:12px">${btn(icon('edit')+(d.note?'Read or edit note':'Add a note'),"note('"+k+"')",'link')}${d.drink!=null?btn('Undo check-in',"mark('"+k+"',null)",'sub'):''}</div>${dailyExtras(k)}`}`
 }
 function mark(k,v){
 if(!editable(k))return
@@ -63,13 +65,13 @@ function indexDay(){return Math.round((Date.UTC(year,+today.slice(5,7)-1,+today.
 function book(n){return btn(icon('book',data.saved.includes(n)),'bookmark('+n+')','book',data.saved.includes(n)?'Remove bookmark':'Bookmark reading')}
 function bookmark(n){if(locked)return;let i=data.saved.indexOf(n);if(i<0)data.saved.push(n);else data.saved.splice(i,1);save();render();if(modal.open)read(n)}
 function reading(n){return `<div class="row"><small>${icon('wave')}Daily reflection</small>${book(n)}</div><blockquote>${readings[n%53][1]}</blockquote>${btn('Explore the practice '+icon('arrow'),'read('+n+')','link')}`}
-function home(){return `<section class="hero"><small>${pretty(today)}</small><h1>Just for today.</h1><p>${esc(data.why)}</p><div class="heroBtns">${btn(icon('lotus')+' I’m having a craving','pause()','primary')}${btn(icon('leaf')+' Garden','garden(year)','gardenBtn')}</div></section><div class="grid"><article>${check(today)}<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:5px">${btn(icon('Year')+' Log a past day','pastDay()','link')}</div></article><article>${reading(indexDay())}</article>${rituals()}<article><small>${icon('leaf')}My garden · ${year}</small><h3>${clearDays(year).length?'A landscape in progress':'The first brushstroke'}</h3><p>Every alcohol-free day adds to your painting.</p>${btn('View & save my garden','garden(year)','outline')}</article></div>`}
+function home(){if(data.simple)return simpleHome();return `<section class="hero"><small>${pretty(today)}</small><h1>Just for today.</h1><p>${esc(data.why)}</p><div class="heroBtns">${btn(icon('lotus')+' I’m having a craving','pause()','primary')}${btn(icon('leaf')+' Garden','garden(year)','gardenBtn')}</div></section><div class="grid"><article>${greeting()}${check(today)}<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:5px">${btn(icon('Year')+' Log a past day','pastDay()','link')}</div>${invitations()}</article><article>${reading(indexDay())}</article>${rituals()}${seasonalCard()}<article><small>${icon('leaf')}My garden · ${year}</small><h3>${clearDays(year).length?'A landscape in progress':'The first brushstroke'}</h3><p>Every alcohol-free day adds to your painting.</p>${btn('View & save my garden','garden(year)','outline')}</article></div>`}
 function read(n){let [title,text]=readings[n%53],[practice,body]=practices[n%7]
 show('Tend · '+(n+1),`<div class="row"><h2>${title}</h2>${book(n)}</div><blockquote>${text}</blockquote><hr><small>${practice}</small><p>${body}</p><div class="row">${btn(icon('bell')+' Sit for a minute','sit(60)','outline')}${btn('Next '+icon('arrow'),'read('+((n+1)%365)+')','link')}</div>`)}
 function treasury(){
-return `<div class="page stack"><h1>Treasury</h1><article>${reading(indexDay())}</article><article><small>Guided practices</small>${row('RAIN · Four steps','rain(0)')+row('Ride the urge · 90 seconds','sit(90)')+row('Quiet sitting · 5 minutes','sit(300)')}</article><article><small>Bookmarks</small>${data.saved.map(n=>row(readings[n%53][0]+' · '+practices[n%7][0],'read('+n+')')).join('')||'<p>Tap the bookmark on a reading to keep it here.</p>'}</article>${shelves()}<article><small>From the Dhammapada</small>${verses.map(([v,n])=>'<blockquote>“'+v+'”</blockquote><div class="sub">F. Max Müller · verse '+n+'</div>').join('')}<br>${link('Read the public-domain translation','https://www.gutenberg.org/files/2017/2017-h/2017-h.htm')}</article><article><small>All reflections</small><p>53 original passages paired with seven practices. A different pairing each day of 2027.</p>${readings.map(([t],i)=>row(t,'read('+i+')')).join('')}</article></div>`
+return `<div class="page stack"><h1>Treasury</h1>${seasonalCard()}<article>${reading(indexDay())}</article><article><small>Guided practices</small>${row('RAIN · Four steps','rain(0)')+row('Ride the urge · 90 seconds','sit(90)')+row('Quiet sitting · 5 minutes','sit(300)')}</article><article><small>Bookmarks</small>${data.saved.map(n=>row(readings[n%53][0]+' · '+practices[n%7][0],'read('+n+')')).join('')||'<p>Tap the bookmark on a reading to keep it here.</p>'}</article>${shelves()}<article><small>From the Dhammapada</small>${verses.map(([v,n])=>'<blockquote>“'+v+'”</blockquote><div class="sub">F. Max Müller · verse '+n+'</div>').join('')}<br>${link('Read the public-domain translation','https://www.gutenberg.org/files/2017/2017-h/2017-h.htm')}</article><article><small>All reflections</small><p>53 original passages paired with seven practices. A different pairing each day of 2027.</p>${readings.map(([t],i)=>row(t,'read('+i+')')).join('')}</article></div>`
 }
-function why(){return `<div class="page stack"><h1>My why</h1><article><label>What do I want to remember?<textarea maxlength="320" id="why">${esc(data.why)}</textarea></label><label>When I want a drink, what will I do first?<textarea id="plan" maxlength="500">${esc(data.plan)}</textarea></label>${btn('Save my words','saveWhy()','primary')}<p class="sub">Your reason appears on Today. Both appear during a craving.</p></article>${letterCard()}<article><small>Changing a family pattern</small><blockquote>I can love the people who raised me and choose what I pass on.</blockquote>${[1,19,29,41,49].map(i=>row(readings[i][0],'read('+i+')')).join('')}</article></div>`}
+function why(){return `<div class="page stack"><h1>My why</h1><article><label>What do I want to remember?<textarea maxlength="320" id="why">${esc(data.why)}</textarea></label><label>When I want a drink, what will I do first?<textarea id="plan" maxlength="500">${esc(data.plan)}</textarea></label>${btn('Save my words','saveWhy()','primary')}<p class="sub">Your reason appears on Today. Both appear during a craving.</p></article>${postBox()}${letterCard()}<article><small>Changing a family pattern</small><blockquote>I can love the people who raised me and choose what I pass on.</blockquote>${[1,19,29,41,49].map(i=>row(readings[i][0],'read('+i+')')).join('')}</article></div>`}
 function saveWhy(){data.why=$('#why').value.trim()||blank().why;data.plan=$('#plan').value.trim()||blank().plan;save().then(ok=>{if(ok)toast('Your words are saved.')});render()}
 let viewedYear=year
 function changeYear(y){viewedYear=y;month=y===year?date(today).getMonth():11;render()}
@@ -132,7 +134,7 @@ localStorage.setItem(storageKey,next);raw=next;return true
 return pending
 }
 function settings(){
-show('Tend',`<h2>Settings</h2><p>Check-ins and notes stay in this browser. Clearing site data can erase them. No accounts, analytics or automatic sync.</p>
+show('Tend',`<h2>Settings</h2>${simpleToggle()}${row('Customize Tend','careOptions()')}${row('Monthly journal','journalMonths()')}<p>Check-ins and notes stay in this browser. Clearing site data can erase them. No accounts, analytics or automatic sync.</p>
 ${secret?row('Lock now','lock()')+row('Download encrypted backup','backup()'):row('Set a passphrase','protect()')}
 ${row('Restore encrypted backup','restore()')}
 <p class="sub">${secret?'Encrypted on this device. Locks when hidden.':'Unlocked. Anyone with access to this browser or scripts on this web origin may read your data. Set a passphrase for encryption.'} Use a dedicated web origin. External links open other services.</p><p class="sub">Through December 31, 2026, entries are for practice. A new calendar opens each January 1, using local time. Your words and bookmarks carry over. Use the Year tab to revisit previous years.</p>`)
@@ -166,13 +168,13 @@ let str=importing?await $('#file').files[0].text():localStorage.getItem(storageK
 let obj=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(o.iv)},k,decode(o.cipher))))
 if(!obj.days||!Object.keys(obj.days).every(k=>/^\d{4}-\d{2}-\d{2}$/.test(k))||!Array.isArray(obj.saved)||!obj.saved.every(n=>Number.isInteger(n)&&n>=0&&n<=365)||typeof obj.why!=='string'||typeof obj.plan!=='string')throw Error()
 if(importing){if(!confirm('Replace all local Tend data with this backup?'))return;localStorage.setItem(storageKey,str)}
-raw=str;data=obj;secret=k;salt=o.salt;locked=false;go(0)
+raw=str;data=obj;secret=k;salt=o.salt;locked=false;visit();go(0)
 }catch{alert('Could not unlock. Check your passphrase and backup.')}
 }
 function rollover(){
-if(today!==key(new Date())){today=key(new Date());year=+today.slice(0,4);month=+today.slice(5,7)-1;if(!locked)go(0)}
+if(today!==key(new Date())){today=key(new Date());year=+today.slice(0,4);month=+today.slice(5,7)-1;if(!locked){visit();go(0)}}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&secret)lock();else {rollover();if(!document.hidden)paintHome()}})
 setInterval(rollover,15000)
-try{raw=localStorage.getItem(storageKey);if(raw&&JSON.parse(raw).cipher)lock();else{if(raw)data=JSON.parse(raw);render()}}catch{render();alert('Storage unavailable. Changes may not be saved.')}
+try{raw=localStorage.getItem(storageKey);if(raw&&JSON.parse(raw).cipher)lock();else{if(raw)data=JSON.parse(raw);render();visit()}}catch{render();alert('Storage unavailable. Changes may not be saved.')}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>toast('Offline mode unavailable'))

@@ -58,20 +58,32 @@ if(locked)return
 const d=data.days[today]??={};d.passed=(d.passed||0)+1
 commit()
 }
-function sit(seconds,kind=seconds===90?'wave':'silent'){
+function sit(seconds,kind=seconds===90?'wave':'silent',onFinish){
 if(!sessionActive)ring()
 sessionActive=true
 let name={wave:'Ride the wave',silent:'Quiet sitting',delay:'Delay the decision',why:'Remember why',rain:'RAIN'}[kind]
 if(seconds===30)name='Three breaths'
-immerse(name,'<div class="center"><div class="orb"></div><h2 id="time"></h2><h3 id="step"></h3><p id="cue"></p><p class="sub">'+(kind==='rain'?'Based on Tara Brach’s RAIN. ':'')+'Keep this screen awake for the closing bell.</p>'+btn('Finish early','after()','outline')+btn('Choose another practice','pause()','link')+'</div>')
+immerse(name,'<div class="center"><div class="orb"></div><h2 id="time"></h2><h3 id="step"></h3><p id="cue"></p><p class="sub">'+(kind==='rain'?'Based on Tara Brach’s RAIN. ':'')+'Keep this screen awake for the closing bell.</p>'+btn('Finish early',onFinish?'':'after()','outline')+btn('Choose another practice','pause()','link')+'</div>')
+if(onFinish)modal.querySelector('.outline').onclick=onFinish
 const end=Date.now()+seconds*1000
 function tick(){
 let left=Math.ceil((end-Date.now())/1000)
-if(left<=0){ring();after();return}
+if(left<=0){
+ clearInterval(timer)
+ if(kind==='silent'&&!locked){
+ const log=data.sitting??={};log[today]=(log[today]||0)+seconds;save()
+ }
+ ring()
+ if(onFinish)onFinish()
+ else if(kind==='silent'){finishSession();show('Quiet sitting','<h2>A moment of stillness.</h2>'+btn('Done','modal.close()','primary')+row('Check in with an urge','after()'))}
+ else after()
+ return
+}
 let elapsed=seconds-left
 $('#time').textContent=Math.floor(left/60)+':'+pad(left%60)
 let cue='Sit easily. When attention wanders, return to the feeling of breathing.',step=''
 if(seconds===30){step='Breath '+(1+Math.floor(elapsed/10));cue=elapsed%10<4?'Breathe in gently, at your own pace.':'Let the breath go without forcing it.'}
+if(onFinish)cue=$('#cue').textContent||cue
 if(kind==='wave')cue=['Feel the support beneath your feet.','Notice the urge in your body. Is there warmth, pressure or movement?','Watch for small changes. Let the wave move at its own pace.','Open your attention to the whole room. Choose one kind next step.'][Math.floor(elapsed/23)]
 if(kind==='rain')[step,cue]=rainSteps[Math.floor(elapsed/75)]
 if(kind==='why')cue=elapsed<30?data.why:data.plan

@@ -159,3 +159,34 @@ select{font:inherit;border:1px solid var(--line);background:var(--paper);border-
 .night header,.night .hero p,.night .hero h1,.night .hero small{color:white;text-shadow:0 1px 5px #0e2438}
 .night .hero small{color:#fff}
 @media(max-width:740px){.night nav,.night .brand{text-shadow:none}}
+
+/* Tend and seasonal stationery */
+[data-season="0"]{--wash:#dee8e8;--twig:#496576}
+[data-season="1"]{--wash:#e3ebd6;--twig:#506b44}
+[data-season="2"]{--wash:#d6e9e1;--twig:#23665e}
+[data-season="3"]{--wash:#f2decb;--twig:#894a31}
+.season,.welcome{background:linear-gradient(125deg,var(--wash),#fffaf1 92%);border-radius:20px;padding:24px;color:var(--ink);margin-bottom:10px}
+.season small,.season .rowbtn,.envelope{color:var(--twig)}
+.paperletter{white-space:pre-wrap;font:21px/1.7 var(--serif);overflow-wrap:anywhere}
+.tend h1{margin:0}
+.tend article{background:linear-gradient(150deg,#fffcf6 72%,#e9eddf80)}
+.tend article:first-of-type{background:linear-gradient(115deg,var(--wash),#fffaf2 80%)}
+.datebar{display:grid;grid-template-columns:44px auto 44px;align-items:center;border-block:1px solid var(--line);padding:6px 0}
+.datebar label{position:relative;text-align:center;font:20px var(--serif);margin:0}
+.datebar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.datebar input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.datebar label:focus-within{outline:2px solid var(--rust)}
+.datebar button{font:28px var(--serif)}
+.wrap,.facts{flex-wrap:wrap}
+.facts{display:flex;gap:8px 18px;padding-top:12px;border-top:1px solid var(--line);color:var(--green);font:18px var(--serif)}
+.trend{width:100%;max-height:205px;height:auto;color:var(--green);fill:currentColor;font:13px system-ui}
+.trends{width:100%;border-collapse:collapse;text-align:center;font-size:clamp(12px,3.5vw,16px);margin:16px 0}
+.trends td{border-top:1px solid var(--line);padding:6px 0}
+.trends th{font-weight:500;color:var(--muted);padding-bottom:8px}
+.trends .link{padding:0;font-size:inherit;margin:auto}
+.activitySelect{display:block;width:100%;padding:12px;margin:10px 0 17px;font:inherit;border:1px solid var(--line);background:#fffdf8;border-radius:12px;color:inherit}
+.toggle{display:flex;align-items:center;gap:12px;min-height:46px;margin:0}
+.toggle input{width:21px;height:21px;margin:0;accent-color:var(--green)}
+.tend .choice,.tend .outline{padding-inline:12px;white-space:nowrap}
+@media(max-width:900px){nav{gap:10px}}
+@media(max-width:740px){nav{gap:0}nav button{min-width:0;font-size:clamp(10px,3vw,12px)}.season{padding:20px}.tend .choice{font-size:15px}}
