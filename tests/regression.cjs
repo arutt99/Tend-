@@ -1,0 +1,60 @@
+// Run with node tests/regression.cjs from the repository root.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
+const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8')
+const scripts=Array.from(read('index.html').matchAll(/script src="(.*?)"/g),x=>read(x[1]))
+let store=null
+const nodes={}
+const box={Image:class {},document:{querySelector:q=>nodes[q]??={style:{},close(){},showModal(){}},body:{dataset:{}},addEventListener(){}},window:{addEventListener(){}},location:{pathname:'/',protocol:'file:'},navigator:{},setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},scrollTo(){},localStorage:{getItem:()=>store,setItem:(k,v)=>{store=v}},alert:m=>{throw Error(m)},confirm:()=>true,crypto:require('crypto').webcrypto,atob,btoa,TextEncoder,TextDecoder,assert,console}
+const test=vm.runInNewContext(scripts.join('\n')+`
+;(async()=>{
+await pending
+data=blank(); today='2026-12-31';year=2026
+data.days[today]={note:'test',drink:0}
+assert.equal(clearDays(year).length,1)
+mark(today,null);assert.equal(data.days[today].note,'test')
+assert.equal(clearDays(year).length,0)
+tendDay=today;saveSession(-1,2,10);foodLog(1)
+today='2027-01-01';year=2027;go(2)
+assert.match(tend(),/0 sessions/);assert.match(invitations(),/May self/)
+selectCare('2027-01-02');assert.equal(tendDay,today)
+saveSession(-1,1,20);saveSession(-1,2,15);foodLog(0)
+careRecord().weight=180
+const jan=careStats('2027-01')
+assert.deepEqual([jan.active,jan.count,jan.minutes,jan.rate,jan.avg],[1,2,35,'100%',180])
+assert.equal(clearDays(2027).length,0)
+mark(today,0);assert.equal(clearDays(2027).length,1)
+sealPost({words:{value:'test letter'},due:{value:'2027-05-01'}})
+assert.doesNotMatch(postBox(),/test letter/)
+data.lastVisit='2027-04-17';today='2027-05-01';visit()
+assert.match(greeting(),/Welcome back/);assert.match(invitations(),/past self/)
+openPost(0);assert.match(invitations(),/Spring retreat/)
+data.simple=true;assert.match(home(),/Return to full Today/)
+data.reviews={'2027-01':['a','b','c']}
+await pending
+salt=encode(crypto.getRandomValues(new Uint8Array(16)));secret=await derive('synthetic password',salt)
+assert.ok(await save())
+const encrypted=raw,original=JSON.stringify(data)
+assert.ok(!raw.includes('test letter'))
+lock()
+$('#file').files=[{text:async()=>encrypted}]
+$('dialog #pw').value='synthetic password'
+await unlock(true)
+assert.equal(JSON.stringify(data),original)
+console.log('Passed legacy data, check-in undo, garden isolation, dates, trackers, letters, spring, simple mode and encrypted restore')
+})()`,box)
+test.catch(e=>{console.error(e);process.exitCode=1})
+// Verify the service worker can replay all shell requests with no network.
+async function offline(){
+ const scope='https://example.test/demo/',self={registration:{scope},skipWaiting(){},clients:{claim(){}}}
+ const cache=new Map(),caches={open:async()=>({addAll:async urls=>urls.forEach(url=>cache.set(url,read(url.slice(scope.length)||'index.html'))),match:req=>cache.get(req.url)}),keys:async()=>[]}
+ vm.runInNewContext(read('sw.js'),{URL,self,caches,fetch(){throw Error('Network request')}})
+ await self.oninstall({waitUntil:p=>p})
+ await self.onactivate({waitUntil:p=>p})
+ for(const f of ['',...fs.readdirSync(__dirname+'/..').filter(name=>/\.(js|html|webmanifest|webp|png|css)$/.test(name))]){
+ if(f==='sw.js')continue
+ let result;self.onfetch({request:{url:scope+f},respondWith:p=>{result=p}})
+ assert.ok(await result===read(f||'index.html'),f)
+ }
+ console.log('Passed simulated offline app reload')
+}
+offline().catch(e=>{console.error(e);process.exitCode=1})
