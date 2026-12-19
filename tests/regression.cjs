@@ -8,13 +8,29 @@ const box={Image:class {},document:{querySelector:q=>nodes[q]??={style:{},close(
 const test=vm.runInNewContext(scripts.join('\n')+`
 ;(async()=>{
 await pending
+assert.equal(readings.length,53)
+assert.equal(new Set(readings.map(r=>r[2])).size,53)
+for(const [i,passage] of readings.entries()){
+ read(i)
+ assert.ok(modal.innerHTML.includes(passage[2]))
+}
 data=blank(); today='2026-12-31';year=2026
 data.days[today]={note:'test',drink:0}
 assert.equal(clearDays(year).length,1)
 mark(today,null);assert.equal(data.days[today].note,'test')
 assert.equal(clearDays(year).length,0)
+data.days[today].keep=true
+data.days[today].responses={0:'practice response'}
+data.saved=[77,365]
+legacyPage(77)
+assert.ok(modal.innerHTML.includes(legacyReadings[77%53][1]))
+assert.ok(modal.innerHTML.includes(legacyPractices[77%7][1]))
+assert.equal(recentNote()[1].note,'test')
 tendDay=today;saveSession(-1,2,10);foodLog(1)
 today='2027-01-01';year=2027;go(2)
+assert.equal(recentNote(),undefined)
+assert.equal(earlierResponse(0,today),'')
+assert.ok(!weekStrip().includes('2026-12-31'))
 assert.match(tend(),/0 sessions/);assert.match(invitations(),/May self/)
 selectCare('2027-01-02');assert.equal(tendDay,today)
 saveSession(-1,1,20);saveSession(-1,2,15);foodLog(0)
@@ -23,6 +39,19 @@ const jan=careStats('2027-01')
 assert.deepEqual([jan.active,jan.count,jan.minutes,jan.rate,jan.avg],[1,2,35,'100%',180])
 assert.equal(clearDays(2027).length,0)
 mark(today,0);assert.equal(clearDays(2027).length,1)
+$('#response').value='First response <&>'
+saveResponse(0,today)
+$('#response').value='Second response'
+saveResponse(1,today)
+bookmark(0)
+assert.deepEqual(data.saved,[77,365])
+assert.deepEqual(data.pins,[0])
+assert.equal(earlierResponse(0,today),'')
+assert.ok(earlierResponse(0,'2027-02-23').includes('First response &lt;&amp;&gt;'))
+assert.ok(dayConnections(today).includes(readings[1][0]))
+mark('2027-02-29',1);assert.equal(data.days['2027-02-29'],undefined)
+assert.equal(indexDay('2028-12-31'),365)
+console.log('Passed all reading prompts, original bookmarks, responses and practice-year boundaries')
 sealPost({words:{value:'test letter'},due:{value:'2027-05-01'}})
 assert.doesNotMatch(postBox(),/test letter/)
 data.lastVisit='2027-04-17';today='2027-05-01';visit()
@@ -34,7 +63,7 @@ await pending
 salt=encode(crypto.getRandomValues(new Uint8Array(16)));secret=await derive('synthetic password',salt)
 assert.ok(await save())
 const encrypted=raw,original=JSON.stringify(data)
-assert.ok(!raw.includes('test letter'))
+assert.ok(!raw.includes('test letter')&&!raw.includes('First response'))
 lock()
 $('#file').files=[{text:async()=>encrypted}]
 $('dialog #pw').value='synthetic password'
@@ -46,8 +75,8 @@ test.catch(e=>{console.error(e);process.exitCode=1})
 // Verify the service worker can replay all shell requests with no network.
 async function offline(){
  const scope='https://example.test/demo/',self={registration:{scope},skipWaiting(){},clients:{claim(){}}}
- const cache=new Map(),caches={open:async()=>({addAll:async urls=>urls.forEach(url=>cache.set(url,read(url.slice(scope.length)||'index.html'))),match:req=>cache.get(req.url)}),keys:async()=>[]}
- vm.runInNewContext(read('sw.js'),{URL,self,caches,fetch(){throw Error('Network request')}})
+ const cache=new Map(),caches={open:async()=>({addAll:async urls=>urls.forEach(r=>cache.set(r.url,read(r.url.slice(scope.length)||'index.html'))),match:req=>cache.get(req.url)}),keys:async()=>[]}
+ vm.runInNewContext(read('sw.js'),{URL,Request,self,caches,fetch(){throw Error('Network request')}})
  await self.oninstall({waitUntil:p=>p})
  await self.onactivate({waitUntil:p=>p})
  for(const f of ['',...fs.readdirSync(__dirname+'/..').filter(name=>/\.(js|html|webmanifest|webp|png|css)$/.test(name))]){

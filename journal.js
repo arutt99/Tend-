@@ -1,19 +1,21 @@
 const feelings=['Stress','Boredom','Celebration','Loneliness','Social pressure','Habit','Exhaustion','Contentment']
 const letters=['A stressful day','When I’m bored','Everyone else is drinking','I’ve earned a drink','Just one','A note for any evening']
 const questions={
-morning:['How do I want to show up for myself and the people I care about today?'],
-evening:['What am I grateful for tonight?'],
+morning:['What would I like to make time for today?'],
+evening:['What moment from today am I glad I was here for?'],
 again:['What was I looking for in that drink?','Did it give me what I was looking for?','What might I try differently next time?'],
 weekly:['What surprised me this week?','When was I most tempted?','What helped me through it?','When was I particularly present with my family?','What would I like to bring into next week?']}
-const titles={morning:'Morning intention',evening:'Evening gratitude',again:'Beginning Again',weekly:'Sunday reflection'}
+const titles={morning:'Morning intention',evening:'Evening gratitude',again:'Looking back on a drink',weekly:'Sunday reflection'}
 function shift(k,num){let d=date(k);d.setDate(d.getDate()+num);return key(d)}
 function sunday(){return shift(today,-date(today).getDay())}
 function entry(k,type){
 if(!editable(k)||locked)return
 const vals=data.days[k]?.[type]||[]
 show(pretty(k)+' · '+k.slice(0,4),'<h2>'+titles[type]+'</h2>'+
-(type==='again'?'<p>This day belongs to your practice, too. Take a breath. There is something to learn here.</p>':'')+
-(type==='morning'?'<blockquote>'+readings[indexDay()%53][1]+'</blockquote>'+btn(icon('bell')+' Ring the bell','ring()','link'):'')+
+(type==='again'?'<p>Answer as much or as little as you like.</p>':'')+
+(type==='morning'&&k===today?'<p>Your intention will be on Today and in Craving help for the rest of this day.</p>':'')+
+(type==='evening'&&morningLine(k)?'<small>Morning intention</small><blockquote class="preserve">'+esc(morningLine(k))+'</blockquote>':'')+
+(type==='weekly'?weekReview(k):'')+
 questions[type].map((q,i)=>'<label>'+q+'<textarea maxlength="2400" id="answer'+i+'">'+esc(vals[i]||'')+'</textarea></label>').join('')+
 btn('Save reflection',"storeEntry('"+k+"','"+type+"')",'primary'))
 }
@@ -28,39 +30,51 @@ commit()
 }
 function dailyExtras(k){
 let d=data.days[k]||{}
-const action=type=>btn((d[type]?'Edit ':'')+titles[type],"entry('"+k+"','"+type+"')",'link')
-return (d.passed?btn('Urges passed · '+Number(d.passed),"editUrges('"+k+"')",'link'):'')+(d.drink===1?action('again'):'')+(d.drink!=null||d.tags?.length?btn(icon('leaf')+(d.tags?.length?d.tags.map(i=>feelings[i]).join(' · '):'What was present?'),"tagDay('"+k+"')",'link'):'')+
-(k===today&&page===0?'':action('morning')+action('evening')+(date(k).getDay()===0?action('weekly'):''))+
+const action=type=>btn(titles[type]+(d[type]?' · Saved':''),"entry('"+k+"','"+type+"')",'link')
+return (d.passed?btn('Urges passed · '+Number(d.passed),"editUrges('"+k+"')",'link'):'')+(d.drink===1?action('again'):'')+(d.drink!=null||d.tags?.length?btn(icon('leaf')+(d.tags?.length?d.tags.map(i=>feelings[i]).join(' · '):'Feelings and circumstances'),"tagDay('"+k+"')",'link'):'')+
+(action('morning')+action('evening')+(date(k).getDay()===0?action('weekly'):''))+
 (d.again&&d.drink!==1?action('again'):'')
 }
 function tagDay(k){
 let d=data.days[k]||{}
-show(pretty(k),'<h2>What was present?</h2><p>Choose as many as feel right.</p><div class="chips">'+feelings.map((f,i)=>'<label><input type="checkbox" value="'+i+'" '+(d.tags?.includes(i)?'checked':'')+'><span>'+f+'</span></label>').join('')+'</div>'+btn('Save',"saveTags('"+k+"')",'primary'))
+show(pretty(k),'<h2>Feelings and circumstances</h2><p>Choose any that fit. You can compare these days in Journal → Year.</p><div class="chips">'+feelings.map((f,i)=>'<label><input type="checkbox" value="'+i+'" '+(d.tags?.includes(i)?'checked':'')+'><span>'+f+'</span></label>').join('')+'</div>'+btn('Save',"saveTags('"+k+"')",'primary'))
 }
 function saveTags(k){
 (data.days[k]??={}).tags=Array.from(modal.querySelectorAll('input:checked'),el=>+el.value);commit()
 }
+function weekReview(k){
+ const days=Array.from({length:7},(_,i)=>shift(k,i-6)).filter(x=>(x<'2027')===(k<'2027'))
+ const logged=days.filter(x=>data.days[x]?.drink!=null)
+ const notes=days.filter(x=>data.days[x]?.note)
+ return '<p>'+amount(logged.filter(x=>data.days[x].drink===0).length,'alcohol-free day')+' across '+amount(logged.length,'check-in')+' this week.</p>'+
+ (notes.length?'<details><summary>Notes from this week</summary>'+notes.map(x=>'<p class="preserve">'+esc(data.days[x].note)+'</p>').join('')+'</details>':'')
+}
 function rituals(){
-let early=new Date().getHours()<15
-return '<article><small>'+icon('Today')+'Daily rituals</small>'+[early?'morning':'evening',early?'evening':'morning'].map(t=>row(titles[t]+(data.days[today]?.[t]?' · Saved':''),"entry('"+today+"','"+t+"')")).join('')+
-row(sunday()===today?'Sunday reflection · Today':'Sunday reflection · '+sunday().slice(5),"entry('"+sunday()+"','weekly')")+row('Past reflections','archive()')+'</article>'
+ const d=data.days[today]||{},week=sunday()
+ const action=t=>row(titles[t]+(d[t]?' · Saved':''),"entry('"+today+"','"+t+"')")
+ return '<article class="rituals"><small>'+icon('edit')+'Journal</small>'+
+ (d.drink==null?row(d.note?'Read or edit your note':'Add a note',"note('"+today+"')"):row('View today’s entries',"editDay('"+today+"')"))+
+ (d.drink===1?action('again'):'')+
+ action('evening')+(new Date().getHours()>=15&&!morningLine(today)?action('morning'):'')+
+ (week<'2027'&&today>='2027'?'':row('Sunday reflection · '+date(week).toLocaleDateString('en-US',{month:'short',day:'numeric'}),"entry('"+week+"','weekly')"))+
+ row('All journal entries','archive()')+'</article>'
 }
 function archive(){
-show('Journal','<h2>Past reflections</h2>'+ (Object.keys(data.days).filter(editable).sort().reverse().map(k=>Object.keys(titles).filter(t=>data.days[k][t]).map(t=>row(k+' · '+titles[t],"entry('"+k+"','"+t+"')")).join('')).join('')||'<p>Your saved reflections will appear here.</p>'))
+ show('Journal','<h2>Your writing</h2>'+(journalList()||'<p>Your notes and reflections will appear here.</p>')+row('Monthly reviews','journalMonths()'))
 }
 function letterList(readOnly=false){
 return letters.map((title,i)=>readOnly&&!data.letters?.[i]?'':row(title+(readOnly||!data.letters?.[i]?'':' · Saved'),'letter('+i+','+readOnly+')')).join('')
 }
 function letter(i,readOnly){
 const value=esc(data.letters?.[i]||'')
-if(readOnly){immerse('From my morning self','<h2>'+letters[i]+'</h2><blockquote class="preserve">'+value+'</blockquote>'+btn('Return to the lake','pause()','outline'));return}
-show('Letters from my morning self','<h2>'+letters[i]+'</h2><label>What would you like to hear in this moment?<textarea rows="8" maxlength="5000" id="letter" placeholder="Tomorrow morning, I want to wake up and…">'+value+'</textarea></label>'+btn('Save letter','storeLetter('+i+')','primary'))
+if(readOnly){immerse('A letter to myself','<h2>'+letters[i]+'</h2><blockquote class="preserve">'+value+'</blockquote>'+btn('Back to Craving help','pause()','outline'));return}
+show('For a hard moment','<h2>'+letters[i]+'</h2><label>What would you like to hear in this moment?<textarea rows="8" maxlength="5000" id="letter" placeholder="Tomorrow morning, I want to wake up and…">'+value+'</textarea></label>'+btn('Save letter','storeLetter('+i+')','primary'))
 }
 function storeLetter(i){
 (data.letters??={})[i]=$('#letter').value.trim();commit()
 }
 function letterCard(){
-return '<article><small>'+icon('edit')+'Letters from my morning self</small><p>Write to yourself on a clear morning. The letters you save will be waiting when you tap “I’m having a craving.”</p>'+letterList()+'</article>'
+return '<article><small>'+icon('edit')+'For a hard moment</small><p>Write a letter for a particular situation. You can read it in Craving help.</p><details><summary>Letters for cravings</summary>'+letterList()+'</details></article>'
 }
 function stats(y){
 const keys=daysFor(y),clear=clearDays(y),n=clear.length,passed=Object.keys(data.days).filter(k=>k.startsWith(y+'-')).reduce((a,k)=>a+(+data.days[k].passed||0),0)
@@ -78,10 +92,10 @@ let frequent=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Satur
 let list=keys.filter(k=>date(k).getDay()===i)
 return {name,count:list.length,drink:list.filter(k=>data.days[k].drink).length}
 }).filter(x=>x.count>=3&&x.drink>=2).sort((a,b)=>b.drink-a.drink)[0]
-return '<article><small>Looking back · '+y+'</small><h3>'+(keys.length?Math.round(100*n/keys.length)+'% of logged days alcohol-free':'Your first check-in starts the picture')+'</h3><p>'+weekends+' full alcohol-free weekends · '+passed+' urges marked as passed without a drink</p><p class="sub">Weekends count when both Saturday and Sunday are logged alcohol-free in this year.</p>'+
+return '<article><small>Looking back · '+y+'</small><h3>'+(keys.length?Math.round(100*n/keys.length)+'% of logged days alcohol-free':'No check-ins yet')+'</h3><p>'+weekends+' full alcohol-free weekends · '+passed+' urges marked as passed without a drink</p><p class="sub">Weekends count when both Saturday and Sunday are logged alcohol-free in this year.</p>'+
 (rate?'<h3>'+money(n*rate)+' estimated savings</h3>':'')+btn(rate?'Edit '+money(rate)+' daily estimate':'Add a savings estimate','costForm('+y+')','link')+
 '<hr><small>Alcohol-free days by month</small><p class="sub">Only recorded days count.</p>'+monthly+
-'<hr><small>Patterns</small>'+(frequent?'<p>You recorded drinking on '+frequent.drink+' of '+frequent.count+' logged '+frequent.name+'s.</p>':'')+(insights||'<p>Choose “What was present?” after a check-in to see how different days compare.</p>')+'</article>'
+'<hr><small>Patterns</small>'+(frequent?'<p>You recorded drinking on '+frequent.drink+' of '+frequent.count+' logged '+frequent.name+'s.</p>':'')+(insights||'<p>Choose “Feelings” after a check-in to see how different days compare.</p>')+'</article>'
 }
 const money=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'})
 function costForm(y){

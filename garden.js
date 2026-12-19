@@ -85,10 +85,15 @@ c.fillStyle=g;c.fillRect(800,100,500,500);dot(1056,335,56,'#fff9dd')
 }
 return canvas
 }
+let paintKey=''
 function paintHome(){
 if(locked||!lake.naturalWidth||page)return
 const night=new Date().getHours()>=18||new Date().getHours()<5
-$('#art').style.backgroundImage='url('+painting(year,night).toDataURL('image/jpeg',.92)+')'
+const stamp=[today,night,...clearDays(year)].join('|')
+if(stamp!==paintKey||!$('#art').firstChild){
+ $('#art').replaceChildren(painting(year,night))
+ paintKey=stamp
+}
 document.body.classList.toggle('night',night)
 }
 lake.onload=()=>{if(typeof paintReady!=='undefined')paintHome()}
@@ -99,7 +104,17 @@ function displayArt(){
 if(!$('#print')||!modal.open||locked)return
 const image=new Image()
 image.alt='My garden in '+y
-image.src=painting(y).toDataURL('image/png')
+const canvas=painting(y)
+try{image.src=canvas.toDataURL('image/png')}
+catch(error){
+ // Browsers may prevent exporting an image opened from a local file.
+ if(error.name!=='SecurityError')throw error
+ canvas.setAttribute('role','img')
+ canvas.setAttribute('aria-label',image.alt)
+ $('#print').replaceChildren(canvas)
+ $('#saveArt').textContent='Your browser allows viewing this local painting. To download it, open Tend from its website.'
+ return
+}
 $('#print').replaceChildren(image)
 let anchor=document.createElement('a')
 anchor.href=image.src;anchor.download='Tend-'+y+'.png';anchor.textContent='Download painting';anchor.className='primary'

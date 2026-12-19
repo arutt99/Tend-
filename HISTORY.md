@@ -1,5 +1,11 @@
 # Tend development history
 
+## Daily practice redesign
+
+Reworked Today around one check-in, a seven-day calendar and notes chosen by the writer. Journal connects the selected date with optional Habits, writing and practice. Practice groups readings, timers and saved items. My why supplies personal words and letters to Craving help. The new readings have individual questions and dated responses.
+
+Offline cache 10 keeps the existing journal key, encrypted backup format and earlier bookmarks. The mobile test covers five viewport widths, same-date navigation, locked help and offline reload. A real iPhone installation still needs device verification.
+
 ## December 14, 2026
 
 Added optional exercise, weight and meat-day tracking, monthly reviews, sealed letters, Just Today, a welcome after two weeks away, seasonal prompts and a seven-day retreat. The app uses the existing local record and encrypted backups. Only alcohol check-ins affect the garden.

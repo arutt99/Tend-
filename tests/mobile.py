@@ -1,0 +1,198 @@
+"""Exercise Tend through a browser's touch UI using a temporary, synthetic journal.
+
+Optional development dependency: Python Playwright with Chromium or WebKit.
+"""
+import os
+from datetime import datetime
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class App(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+def run(browser, server):
+    url = f"http://127.0.0.1:{server.server_port}/"
+    context = browser.new_context(viewport={"width": 390, "height": 844},
+                                  timezone_id="America/New_York", is_mobile=True,
+                                  has_touch=True, reduced_motion="reduce")
+    page = context.new_page()
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("dialog", lambda dialog: (errors.append(dialog.message), dialog.dismiss()))
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-05-02T08:00:00-04:00"))
+    page.goto(url)
+    page.wait_for_function("navigator.serviceWorker?.controller != null", timeout=10000)
+    sheet = page.locator("dialog")
+    main = page.locator("main")
+
+    def tap(name, scope=page):
+        scope.get_by_role("button", name=name, exact=True).tap()
+
+    def close():
+        tap("Close", sheet)
+
+    def tab(name):
+        tap(name, page.locator("nav"))
+
+    def state():
+        return page.evaluate("async()=>{await pending;return data}")
+
+    day = "2027-05-02"
+    yesterday = "2027-05-01"
+    intention = "Go for a walk & watch the birds."
+    tap("Set a morning intention")
+    sheet.locator("textarea").fill(intention)
+    tap("Save reflection")
+    tap("No alcohol", main)
+    expect(main.locator(".intention")).to_contain_text(intention)
+    tap("What helped today?")
+    sheet.locator("#note").fill("A walk <before> dinner")
+    sheet.locator("#keep").check()
+    tap("Save note")
+    tap("Craving help")
+    sheet.get_by_text("A note I kept", exact=True).tap()
+    expect(sheet).to_contain_text("A walk <before> dinner")
+    tap("Three breaths · 30 sec")
+    tap("Finish early")
+    tap("It passed without a drink · Log it")
+    assert state()["days"][day]["passed"] == 1
+    assert state()["days"][day]["drink"] == 0
+    tap("Read your note")
+    sheet.locator("#keep").uncheck()
+    tap("Save note")
+    tap("Craving help")
+    expect(sheet).not_to_contain_text("A walk <before> dinner")
+    close()
+    tap("Evening gratitude", main)
+    expect(sheet).to_contain_text(intention)
+    sheet.locator("textarea").fill("Birdsong.")
+    tap("Save reflection")
+    tap("Edit", main.locator(".checkCard"))
+    tap("I drank", sheet)
+    tap("Undo check-in", sheet)
+    tap("Done")
+    assert "drink" not in state()["days"][day]
+    assert state()["days"][day]["evening"] == ["Birdsong."]
+    tap("I drank", main)
+    tap("+ Feelings", main)
+    sheet.locator(".chips label").first.tap()
+    tap("Save", sheet)
+    assert state()["days"][day]["tags"] == [0]
+    print("Passed intention, evening, note visibility, cravings, undo and feelings")
+
+    # Keep the selected date all the way from Today to Habits and back.
+    main.locator(".week button").nth(5).tap()
+    tap("No alcohol", sheet)
+    tap("Habits", sheet)
+    tap("Log a session")
+    sheet.locator("select").select_option("1")
+    sheet.locator("[name=minutes]").fill("25")
+    tap("Save session")
+    tap("Meat-free")
+    tap("Weigh in")
+    sheet.locator("[name=lb]").fill("170.5")
+    tap("Save weight")
+    tap("View this day in Journal")
+    expect(sheet).to_contain_text("1 session")
+    expect(sheet).to_contain_text("Meat-free")
+    expect(sheet).not_to_contain_text("170.5")
+    close()
+    tap("Review May 2027")
+    expect(sheet).to_contain_text("1 alcohol-free day across 2 check-ins")
+    expect(sheet).to_contain_text("1 exercise session")
+    expect(sheet).not_to_contain_text("170.5")
+    sheet.locator("textarea").first.fill("An easy day")
+    tap("Save reflection")
+    assert state()["care"][yesterday]["sessions"] == [{"type": 1, "minutes": 25}]
+    assert page.evaluate("clearDays(year)") == [yesterday]
+    tab("Habits")
+    tap("Customize")
+    sheet.locator("[name=movement]").uncheck()
+    tap("Save preferences")
+    expect(main).not_to_contain_text("How did you move?")
+    assert len(state()["care"][yesterday]["sessions"]) == 1
+    print("Passed date continuity, garden isolation, monthly review and hidden habits")
+
+    tab("Practice")
+    tap("Bookmark reading", main)
+    tap("Reflect on this", main)
+    title = sheet.locator("h2").inner_text()
+    tap("Sit with this for a minute")
+    tap("Finish early")
+    expect(sheet.locator("h2")).to_have_text(title)
+    tap("Write a response")
+    sheet.locator("textarea").fill("A thought worth revisiting.")
+    tap("Save to journal")
+    tap("Saved", main)
+    tap(title, main)
+    tap("Edit your response", sheet)
+    expect(sheet.locator("textarea")).to_have_value("A thought worth revisiting.")
+    close()
+    tab("Journal")
+    tap("Year", main)
+    tap("Previous year")
+    expect(main.locator(".period")).to_contain_text("2026")
+    tap("Dec", main)
+    tap("Next month")
+    expect(main.locator(".period")).to_contain_text("January 2027")
+    tab("My why")
+    tap("Write my reason")
+    sheet.locator("#why").fill("A personal reason")
+    sheet.locator("#plan").fill("Step outside for five minutes.")
+    tap("Save my words")
+    tap("Craving help")
+    expect(sheet).to_contain_text("Step outside for five minutes.")
+    close()
+    print("Passed bookmarks, practice return, journal responses, year boundary and plan")
+
+    for width in [320, 390, 768, 1024, 1440]:
+        page.set_viewport_size({"width": width, "height": 800})
+        for name in ["Today", "Journal", "Habits", "Practice", "My why"]:
+            tab(name)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (width, name)
+    print("Passed navigation and horizontal overflow checks at five widths")
+    tab("Today")
+    tap("Settings")
+    tap("Set a passphrase")
+    sheet.locator("#pw").fill("synthetic passphrase")
+    sheet.locator("#again").fill("synthetic passphrase")
+    tap("Enable encryption")
+    tap("Lock now")
+    tap("Craving help")
+    expect(sheet).not_to_contain_text("Step outside")
+    expect(sheet).not_to_contain_text(intention)
+    close()
+    # Stop the origin itself. WebKit can intercept a forced offline mode before the worker runs.
+    server.shutdown()
+    server.server_close()
+    page.reload()
+    main.locator("#pw").fill("synthetic passphrase")
+    tap("Unlock")
+    expect(main.locator(".intention")).to_contain_text(intention)
+    assert state()["days"][yesterday]["drink"] == 0
+    assert state()["reviews"]["2027-05"][0] == "An easy day"
+    assert not errors, errors
+    context.close()
+    print("Passed locked craving help, encrypted offline reload and unlock")
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    handler = partial(App, directory=str(root))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as p:
+        Thread(target=server.serve_forever, daemon=True).start()
+        engine = os.getenv("BROWSER", "chromium")
+        browser = getattr(p, engine).launch(executable_path=os.getenv("BROWSER_PATH"))
+        try:
+            run(browser, server)
+        finally:
+            browser.close()
+            server.shutdown()
