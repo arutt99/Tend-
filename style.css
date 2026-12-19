@@ -166,6 +166,9 @@ body:has(dialog[open]){overflow:hidden}
 [role=status]:not(:empty){position:fixed;z-index:4;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);padding:10px 22px;border-radius:28px;color:white;width:max-content;max-width:90%;pointer-events:none}
 .wide{width:min(950px,95vw)}
 #print img,#print canvas{height:auto;width:100%;display:block;border-radius:10px}
+dialog.scrollView{width:min(94vw,570px)}
+.scrollView #print{max-width:min(100%,47dvh);margin:auto;box-shadow:0 3px 16px #483b2012}
+.scrollView #print img,.scrollView #print canvas{border-radius:3px;border:1px solid #d5cbb9}
 #saveArt a{border-radius:30px;justify-content:center}
 #saveArt a:after{display:none}
 .chips,.filters{flex-wrap:wrap;margin:16px 0 24px;gap:8px}

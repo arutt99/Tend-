@@ -4,7 +4,14 @@ const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8')
 const scripts=Array.from(read('index.html').matchAll(/script src="(.*?)"/g),x=>read(x[1]))
 let store=null
 const nodes={}
-const box={Image:class {},document:{querySelector:q=>nodes[q]??={style:{},close(){},showModal(){}},body:{dataset:{}},addEventListener(){}},window:{addEventListener(){}},location:{pathname:'/',protocol:'file:'},navigator:{},setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},scrollTo(){},localStorage:{getItem:()=>store,setItem:(k,v)=>{store=v}},alert:m=>{throw Error(m)},confirm:()=>true,crypto:require('crypto').webcrypto,atob,btoa,TextEncoder,TextDecoder,assert,console}
+const artCalls=[]
+const gradient={addColorStop(){}}
+const artContext=new Proxy({}, {get:(_target,method)=> (...args)=>{
+ artCalls.push([method,args])
+ return gradient
+}})
+const canvas={getContext:()=>artContext,toDataURL:()=> 'data:image/png;base64,synthetic'}
+const box={artCalls,Image:class {},Path2D:class {},document:{createElement:()=>canvas,querySelector:q=>nodes[q]??={style:{},close(){},showModal(){}},body:{dataset:{}},addEventListener(){}},window:{addEventListener(){}},location:{pathname:'/',protocol:'file:'},navigator:{},setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},scrollTo(){},localStorage:{getItem:()=>store,setItem:(k,v)=>{store=v}},alert:m=>{throw Error(m)},confirm:()=>true,crypto:require('crypto').webcrypto,atob,btoa,TextEncoder,TextDecoder,assert,console}
 const test=vm.runInNewContext(scripts.join('\n')+`
 ;(async()=>{
 await pending
@@ -57,7 +64,20 @@ assert.doesNotMatch(postBox(),/test letter/)
 data.lastVisit='2027-04-17';today='2027-05-01';visit()
 assert.match(greeting(),/Welcome back/);assert.match(invitations(),/past self/)
 openPost(0);assert.match(invitations(),/Spring retreat/)
+assert.match(home(),/Play Still Life/)
+assert.match(practicePage(),/Play Still Life/)
 data.simple=true;assert.match(home(),/Return to full Today/)
+assert.match(home(),/Play Still Life/)
+function gardenCalls(count){
+ artCalls.length=0
+ scrollArt(2027,count)
+ return artCalls.slice()
+}
+const blankGarden=gardenCalls(0),firstDay=gardenCalls(1),fullGarden=gardenCalls(365)
+assert.ok(blankGarden.length<firstDay.length&&firstDay.length<fullGarden.length)
+assert.deepEqual(fullGarden.slice(0,firstDay.length),firstDay)
+assert.ok(!fullGarden.some(([method])=>method==='drawImage'))
+console.log('Passed Still Life entry points and cumulative garden rendering')
 data.reviews={'2027-01':['a','b','c']}
 await pending
 salt=encode(crypto.getRandomValues(new Uint8Array(16)));secret=await derive('synthetic password',salt)

@@ -55,6 +55,7 @@ function home(){
  return `<section class="hero"><small>${pretty(today)}</small><h1>Good ${time}.</h1>${simple?'':gardenLink}</section>
  <div class="daily">
   <div class="dayColumn">${welcome}${dayCard(simple)}
+   <article><small>Quiet puzzle game</small>${row('Play Still Life','stillLife()')}</article>
    ${invite?`<aside class="invites">${invite}</aside>`:''}
    ${simple?simpleToggle():''}
   </div>

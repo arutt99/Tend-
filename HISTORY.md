@@ -1,5 +1,11 @@
 # Tend development history
 
+## December 19, 2026 · Still Life and garden
+
+Added Play Still Life directly below the Today check-in, including in simplified Today, and labeled the Practice launcher. My garden starts on textured paper and shows the marks earned through alcohol-free check-ins in the selected year. The Today lake retains its existing day and night appearance. Updated the offline cache to 13. The app reads existing journal and puzzle progress from the same storage keys.
+
+Verified the Today launcher, garden stages, and offline behavior with synthetic data.
+
 ## Daily practice redesign
 
 Reworked Today around one check-in, a seven-day calendar and notes chosen by the writer. Journal connects the selected date with optional Habits, writing and practice. Practice groups readings, timers and saved items. My why supplies personal words and letters to Craving help. The new readings have individual questions and dated responses.

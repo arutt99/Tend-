@@ -149,7 +149,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 setInterval(rollover,15000)
 try{raw=localStorage.getItem(storageKey);if(raw&&JSON.parse(raw).cipher)lock();else{if(raw)data=JSON.parse(raw);visit();render()}}catch{render();alert('Storage unavailable. Changes may not be saved.')}
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>toast('Offline mode unavailable'))
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>toast('Offline mode unavailable'))
 
 function stillLife(fromPause=false){
  finishSession()

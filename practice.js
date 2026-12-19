@@ -73,5 +73,5 @@ function practicePage(){
    `<details class="panel"><summary>All ${readings.length} Tend readings</summary>${readings.map(([t],i)=>row(t,'read('+i+')')).join('')}</details>
    <details class="panel"><summary>From the Dhammapada</summary>${verses.map(([v,n])=>'<blockquote>“'+v+'”</blockquote><p class="sub">F. Max Müller · verse '+n+'</p>').join('')}${link('Read the public-domain translation','https://www.gutenberg.org/files/2017/2017-h/2017-h.htm')}</details>`
  }
- return `<section class="page stack"><h1>Practice</h1>${segments(['Read','Sit','Saved'],shelf,'switchShelf')}<article><small>Still Life</small>${row('Explore five quiet places','stillLife()')}</article>${contents}</section>`
+ return `<section class="page stack"><h1>Practice</h1>${segments(['Read','Sit','Saved'],shelf,'switchShelf')}<article><small>Quiet puzzle game</small>${row('Play Still Life','stillLife()')}</article>${contents}</section>`
 }
