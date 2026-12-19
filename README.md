@@ -32,3 +32,10 @@ A public repository exposes the app source and artwork. Never commit journal ent
 For GitHub Pages, serve the repository root with `index.html` at the top level. Check visibility and review the code before publishing. In iPhone Safari, use Share → Add to Home Screen. Open the new icon online before starting a journal. Use a local server or HTTPS to test offline caching. When changing the shell, update the file list and bump the cache version in `sw.js`.
 
 Run `node tests/regression.cjs` with Node 20 or later. For optional browser tests, install Python Playwright and its Chromium or WebKit browser. Run `python3 tests/mobile.py` or `BROWSER=webkit python3 tests/mobile.py`. Set `BROWSER_PATH` if using a custom executable. These tests use a temporary local server and synthetic data. They never need an actual journal.
+## December 19, 2026 · Still Life
+
+Built on redesign/daily-practice at 6fe88d9. Launch from Practice or Craving help. Drag to rotate or tilt the miniature. Tap the glint or the large button to inspect a mechanism. Use the map to move between five places or replay a completed puzzle in the current location. The eye hides the controls. Sound is optional and starts off each time.
+
+All 15 puzzles are handcrafted. The game runs locally using two canvases for geometry and effects, with no external libraries, audio files or network calls. Game progress and unfinished moves are saved unencrypted under tend.still-life.v1 on this origin. They contain no journal data and are separate from Tend backups. Play in one tab at a time. An interrupted replay leaves the original completion intact.
+
+Run node tests/still-life.cjs for all solutions, miniature rendering and controller tests. The test file contains spoilers for the puzzles. Both this suite and node tests/regression.cjs passed, including simulated offline reload. Browser QA on the private shell covered the game, navigation, solving, reload, hints and 320 and 390 pixel frames. Physical iPhone playback and airplane mode remain unverified.

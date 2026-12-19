@@ -38,7 +38,7 @@ if(!modal.open) modal.showModal()
 else modal.querySelector?.("button")?.focus({preventScroll:true})
 modal.scrollTop=0
 }
-modal.onclose=()=>{if(!modal.open)finishSession()}
+
 function toast(msg){clearTimeout(toastTimer);let el=$('[role=status]');el.textContent=msg;toastTimer=setTimeout(()=>el.textContent='',3000)}
 function go(n){
  if(n===2)tendDay=today
@@ -150,3 +150,23 @@ document.addEventListener('visibilitychange',()=>{
 setInterval(rollover,15000)
 try{raw=localStorage.getItem(storageKey);if(raw&&JSON.parse(raw).cipher)lock();else{if(raw)data=JSON.parse(raw);visit();render()}}catch{render();alert('Storage unavailable. Changes may not be saved.')}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>toast('Offline mode unavailable'))
+
+function stillLife(fromPause=false){
+ finishSession()
+ modal.className='miniature'
+ modal.setAttribute('aria-label','Still Life')
+ modal.innerHTML='<iframe title="Still Life" name="tend-game" src="./still-life.html"></iframe>'
+ modal.dataset.fromPause=fromPause?'yes':'no'
+ if(!modal.open)modal.showModal()
+}
+window.addEventListener('message',event=>{
+ const frame=modal.querySelector?.('iframe')
+ if(!frame||!modal.open||event.source!==frame.contentWindow||event.origin!==location.origin||event.data!=='still-life:exit')return
+ if(modal.dataset.fromPause==='yes'&&!locked)pause()
+ else modal.close()
+})
+modal.onclose=()=>{
+ if(modal.open)return
+ if(modal.className==='miniature'){modal.innerHTML='';modal.className=''}
+ finishSession()
+}

@@ -48,6 +48,7 @@ function pause(){
  immerse('Craving help',`<h2>Take a minute.</h2>
  ${!locked&&hasPlan()?'<div class="prompt"><small>My first step</small><p class="preserve">'+esc(data.plan)+'</p></div>':'<p>Put both feet on the floor. Take a breath. You can decide what to do next in a minute.</p>'}
  ${btn(icon('lotus')+' Three breaths · 30 sec', "sit(30,'breaths')",'primary')}
+ ${row('Still Life · Puzzle game','stillLife(true)')}
  ${row('Ride the urge · 90 seconds','sit(90)')}
  ${row('Check in with the urge','after()')}
  ${words}${notes?'<details><summary>Letters to myself</summary>'+notes+'</details>':''}
