@@ -64,14 +64,16 @@ function practicePage(){
  if(shelf==='Saved'){
   const saved=(data.pins||[]).filter(i=>readings[i]).map(i=>row(readings[i][0],`read(${i})`)).join('')
   const old=data.saved.map(n=>row(legacyReadings[n%legacyReadings.length][0]+' · '+legacyPractices[n%legacyPractices.length][0],`legacyPage(${n})`)).join('')
-  contents=`<article><small>Bookmarks</small>${saved||old?'':'<p>Use the bookmark beside a reading to keep it here.</p>'}${saved}${old?'<h3>Earlier edition</h3>'+old:''}</article><article>${row('Your notes and responses','archive()')}</article>`
+  contents=`<article><small>Bookmarks</small>${saved||old?'':'<p>Use the bookmark beside a reading to keep it here.</p>'}${saved}${old?'<h3>Earlier edition</h3>'+old:''}</article>`
+ }else if(shelf==='Play'){
+  contents=`<button class="place" onclick="stillLife()"><img src="tea-house.webp" alt="" width="780" height="780"><span><span class="placeTitle">Still Life</span><span class="sub">Five quiet places, with small puzzles to solve in each.</span><span class="placeGo">Visit ${icon('arrow')}</span></span></button>`
  }else if(shelf==='Sit'){
-  contents=`<article><small>${icon('bell')}Quiet sitting</small><h3>How long do you have?</h3>${[1,5,10,20].map(n=>row(amount(n,'minute'),`sit(${n*60})`)).join('')}<p class="sub">Completed time appears in your journal. Keep Tend open to hear the closing bell.</p></article>
+  contents=`<article><small>${icon('bell')}Quiet sitting</small><h3>How long do you have?</h3>${[1,5,10,20].map(n=>row(amount(n,'minute'),`sit(${n*60})`)).join('')}<p class="sub">Completed time appears in your journal. Keep Tend open to hear the closing bell.</p>${btn(icon('bell')+' Ring the bell','ring()','link')}</article>
    <article><small>Guided practices</small>${row('RAIN · Four steps','rain(0)')+row('Ride the urge · 90 seconds','sit(90)')+row('Seven days of returning','retreatMenu()')}</article>${seasonalCard()}`
  }else{
   contents=reading(indexDay())+shelves()+
    `<details class="panel"><summary>All ${readings.length} Tend readings</summary>${readings.map(([t],i)=>row(t,'read('+i+')')).join('')}</details>
    <details class="panel"><summary>From the Dhammapada</summary>${verses.map(([v,n])=>'<blockquote>“'+v+'”</blockquote><p class="sub">F. Max Müller · verse '+n+'</p>').join('')}${link('Read the public-domain translation','https://www.gutenberg.org/files/2017/2017-h/2017-h.htm')}</details>`
  }
- return `<section class="page stack"><h1>Practice</h1>${segments(['Read','Sit','Saved'],shelf,'switchShelf')}<article><small>Quiet puzzle game</small>${row('Play Still Life','stillLife()')}</article>${contents}</section>`
+ return `<section class="page stack"><h1>Practice</h1>${segments(['Read','Sit','Play','Saved'],shelf,'switchShelf')}${contents}</section>`
 }

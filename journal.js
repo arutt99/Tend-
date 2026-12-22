@@ -37,7 +37,7 @@ return (d.passed?btn('Urges passed · '+Number(d.passed),"editUrges('"+k+"')",'l
 }
 function tagDay(k){
 let d=data.days[k]||{}
-show(pretty(k),'<h2>Feelings and circumstances</h2><p>Choose any that fit. You can compare these days in Journal → Year.</p><div class="chips">'+feelings.map((f,i)=>'<label><input type="checkbox" value="'+i+'" '+(d.tags?.includes(i)?'checked':'')+'><span>'+f+'</span></label>').join('')+'</div>'+btn('Save',"saveTags('"+k+"')",'primary'))
+show(pretty(k),'<h2>Feelings and circumstances</h2><p>Choose any that fit. You can compare these days in Garden → Year.</p><div class="chips">'+feelings.map((f,i)=>'<label><input type="checkbox" value="'+i+'" '+(d.tags?.includes(i)?'checked':'')+'><span>'+f+'</span></label>').join('')+'</div>'+btn('Save',"saveTags('"+k+"')",'primary'))
 }
 function saveTags(k){
 (data.days[k]??={}).tags=Array.from(modal.querySelectorAll('input:checked'),el=>+el.value);commit()
@@ -49,18 +49,31 @@ function weekReview(k){
  return '<p>'+amount(logged.filter(x=>data.days[x].drink===0).length,'alcohol-free day')+' across '+amount(logged.length,'check-in')+' this week.</p>'+
  (notes.length?'<details><summary>Notes from this week</summary>'+notes.map(x=>'<p class="preserve">'+esc(data.days[x].note)+'</p>').join('')+'</details>':'')
 }
-function rituals(){
+// Every kind of writing starts from this one menu.
+function writeMenu(){
  const d=data.days[today]||{},week=sunday()
  const action=t=>row(titles[t]+(d[t]?' · Saved':''),"entry('"+today+"','"+t+"')")
- return '<article class="rituals"><small>'+icon('edit')+'Journal</small>'+
- (d.drink==null?row(d.note?'Read or edit your note':'Add a note',"note('"+today+"')"):row('View today’s entries',"editDay('"+today+"')"))+
- (d.drink===1?action('again'):'')+
- action('evening')+(new Date().getHours()>=15&&!morningLine(today)?action('morning'):'')+
- (week<'2027'&&today>='2027'?'':row('Sunday reflection · '+date(week).toLocaleDateString('en-US',{month:'short',day:'numeric'}),"entry('"+week+"','weekly')"))+
- row('All journal entries','archive()')+'</article>'
+ show('Write','<h2>What’s on your mind?</h2>'+
+ row(d.note?'Edit today’s note':'A note about today',"note('"+today+"')")+
+ action('morning')+action('evening')+(d.drink===1||d.again?action('again'):'')+
+ (week<'2027'&&today>='2027'?'':row('Sunday reflection'+(week===today?'':' · '+date(week).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+(data.days[week]?.weekly?' · Saved':''),"entry('"+week+"','weekly')"))+
+ row('A letter to open later','composePost()')+row('Another day','pastDay()'))
 }
-function archive(){
- show('Journal','<h2>Your writing</h2>'+(journalList()||'<p>Your notes and reflections will appear here.</p>')+row('Monthly reviews','journalMonths()'))
+let journalShelf='Entries'
+function switchJournal(s){journalShelf=s;render();scrollTo(0,0)}
+function journalPage(){
+ const contents=journalShelf==='My why'?whyPanel():journalShelf==='Letters'?letterCard()+postBox():journalEntries()
+ return `<section class="page stack"><div class="row"><h1>Journal</h1>${btn(icon('edit')+' Write','writeMenu()','primary')}</div>
+ ${segments(['Entries','Letters','My why'],journalShelf,'switchJournal')}${contents}</section>`
+}
+function journalEntries(){
+ const months=[...new Set([monthOf(today),...[data.days,data.care,data.reviews,data.sitting].flatMap(o=>Object.keys(o||{}).map(monthOf))])].filter(m=>editable(m+'-01')).sort().reverse()
+ return months.map((m,i)=>{
+  const rows=journalList(m),body=rows.slice(0,5).join('')+(rows.length>5?`<details><summary>Show ${rows.length-5} more</summary>${rows.slice(5).join('')}</details>`:'')+
+   row((data.reviews?.[m]?'Monthly review · Saved':'Review this month'),`lookBack('${m}')`)
+  return i?`<details class="panel"><summary>${monthTitle(m)}</summary>${body}</details>`:
+   `<article><small>${monthTitle(m)}</small>${rows.length?'':'<p>Your notes, reflections and reading responses will gather here.</p>'}${body}</article>`
+ }).join('')
 }
 function letterList(readOnly=false){
 return letters.map((title,i)=>readOnly&&!data.letters?.[i]?'':row(title+(readOnly||!data.letters?.[i]?'':' · Saved'),'letter('+i+','+readOnly+')')).join('')

@@ -48,7 +48,7 @@ def run(browser, server):
     day = "2027-05-02"
     yesterday = "2027-05-01"
     intention = "Go for a walk & watch the birds."
-    tap("Set a morning intention")
+    tap("Write intention", main)
     sheet.locator("textarea").fill(intention)
     tap("Save reflection")
     tap("No alcohol", main)
@@ -71,10 +71,13 @@ def run(browser, server):
     tap("Craving help")
     expect(sheet).not_to_contain_text("A walk <before> dinner")
     close()
-    tap("Evening gratitude", main)
+    tab("Journal")
+    tap("Write", main)
+    tap("Evening gratitude", sheet)
     expect(sheet).to_contain_text(intention)
     sheet.locator("textarea").fill("Birdsong.")
     tap("Save reflection")
+    tab("Today")
     tap("Edit", main.locator(".checkCard"))
     tap("I drank", sheet)
     tap("Undo check-in", sheet)
@@ -88,24 +91,25 @@ def run(browser, server):
     assert state()["days"][day]["tags"] == [0]
     print("Passed intention, evening, note visibility, cravings, undo and feelings")
 
-    # Keep the selected date all the way from Today to Habits and back.
+    # Habits logged from a past date's sheet stay on that date and return to it.
     main.locator(".week button").nth(5).tap()
     tap("No alcohol", sheet)
-    tap("Habits", sheet)
-    tap("Log a session")
+    sheet.locator(".habit", has_text="Movement").tap()
     sheet.locator("select").select_option("1")
     sheet.locator("[name=minutes]").fill("25")
     tap("Save session")
-    tap("Meat-free")
-    tap("Weigh in")
+    tap("Meat-free", sheet)
+    expect(sheet.locator(".pair [aria-pressed=true]")).to_have_text("Meat-free")
+    sheet.locator(".habit", has_text="Weight").tap()
     sheet.locator("[name=lb]").fill("170.5")
     tap("Save weight")
-    tap("View this day in Journal")
     expect(sheet).to_contain_text("1 session")
-    expect(sheet).to_contain_text("Meat-free")
+    expect(sheet).to_contain_text("Weighed in")
     expect(sheet).not_to_contain_text("170.5")
     close()
-    tap("Review May 2027")
+    assert "2027-05-02" not in state()["care"]
+    tab("Journal")
+    tap("Review this month", main)
     expect(sheet).to_contain_text("1 alcohol-free day across 2 check-ins")
     expect(sheet).to_contain_text("1 exercise session")
     expect(sheet).not_to_contain_text("170.5")
@@ -113,11 +117,16 @@ def run(browser, server):
     tap("Save reflection")
     assert state()["care"][yesterday]["sessions"] == [{"type": 1, "minutes": 25}]
     assert page.evaluate("clearDays(year)") == [yesterday]
-    tab("Habits")
+    tab("Garden")
+    expect(main).to_contain_text("170.5 lb average")
     tap("Customize")
     sheet.locator("[name=movement]").uncheck()
     tap("Save preferences")
-    expect(main).not_to_contain_text("How did you move?")
+    expect(main).not_to_contain_text("Movement")
+    tab("Today")
+    expect(main).not_to_contain_text("Movement")
+    main.get_by_role("button", name="Ate meat", exact=True).tap()
+    assert state()["care"][day]["meat"] == 1
     assert len(state()["care"][yesterday]["sessions"]) == 1
     print("Passed date continuity, garden isolation, monthly review and hidden habits")
 
@@ -136,14 +145,15 @@ def run(browser, server):
     tap("Edit your response", sheet)
     expect(sheet.locator("textarea")).to_have_value("A thought worth revisiting.")
     close()
-    tab("Journal")
+    tab("Garden")
     tap("Year", main)
     tap("Previous year")
     expect(main.locator(".period")).to_contain_text("2026")
     tap("Dec", main)
     tap("Next month")
     expect(main.locator(".period")).to_contain_text("January 2027")
-    tab("My why")
+    tab("Journal")
+    tap("My why", main)
     tap("Write my reason")
     sheet.locator("#why").fill("A personal reason")
     sheet.locator("#plan").fill("Step outside for five minutes.")
@@ -155,7 +165,7 @@ def run(browser, server):
 
     for width in [320, 390, 768, 1024, 1440]:
         page.set_viewport_size({"width": width, "height": 800})
-        for name in ["Today", "Journal", "Habits", "Practice", "My why"]:
+        for name in ["Today", "Journal", "Garden", "Practice"]:
             tab(name)
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (width, name)
     print("Passed navigation and horizontal overflow checks at five widths")

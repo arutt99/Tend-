@@ -21,23 +21,12 @@ function greeting(){
 function simpleToggle(){
  return row(data.simple?'Return to full Today':'Just Today · Simplify Today','data.simple=!data.simple;commit()')
 }
-function invitations(){
- const m=monthOf(today),prev=offsetMonth(m,-1),day=+today.slice(8)
- const due=(data.post||[]).findIndex(l=>l.due<=today&&!l.opened)
- let link=''
- if(due>=0)link=btn(icon('envelope')+' A letter from your past self','openPost('+due+')','rowbtn envelope')
- else if(m.endsWith('-01')&&!data.post?.some(l=>l.sent.startsWith(year+'-')))link=row('Write to your May self','composePost()')
- else if((m.endsWith('-05')||m.endsWith('-04')&&day>=24)&&!springDays.every((_,i)=>data.spring?.[year]?.[i]))link=row('Spring retreat · Seven days of returning','retreatMenu()')
- const review=monthOf(shift(today,1))!==m?m:day<=7?prev:null
- if(review&&!data.reviews?.[review]&&hasMonth(review))link+=row('Looking Back · '+monthTitle(review),"lookBack('"+review+"')")
- return link
-}
 function postBox(){
  return '<article><small>'+icon('envelope')+' For a future date</small><p>Write a letter now and choose the day to open it.</p>'+btn('Write a letter','composePost()','outline')+(data.post||[]).map((l,i)=>l.due<=today?row((l.opened?'Read again':'Open letter')+' · '+l.due,'openPost('+i+')'):'<p>Sealed until '+esc(l.due)+'</p>').join('')+'</article>'
 }
 function composePost(){
  const may=(today<year+'-05-01'?year:year+1)+'-05-01'
- show('Future letters',`<h2>What will you want to remember?</h2><p>Think of an ordinary evening in May. What would you like to tell yourself when the excitement of starting has worn off?</p><form onsubmit="event.preventDefault();sealPost(this)"><label>Dear future me<textarea required maxlength="6000" name="words"></textarea></label><label>Open on<input type="date" name="due" required min="${shift(today,1)}" value="${may}"></label><p class="sub">Sealed letters appear in My why and on Today in full view when due. Open Tend in this browser to receive yours.</p><button class="primary">Seal letter</button></form>`)
+ show('Future letters',`<h2>What will you want to remember?</h2><p>Think of an ordinary evening in May. What would you like to tell yourself when the excitement of starting has worn off?</p><form onsubmit="event.preventDefault();sealPost(this)"><label>Dear future me<textarea required maxlength="6000" name="words"></textarea></label><label>Open on<input type="date" name="due" required min="${shift(today,1)}" value="${may}"></label><p class="sub">Sealed letters wait in Journal. Today will tell you when one is ready. Open Tend in this browser to receive yours.</p><button class="primary">Seal letter</button></form>`)
 }
 function sealPost(f){
  const words=f.words.value.trim(),due=f.due.value
@@ -52,10 +41,6 @@ function openPost(i){
 function hasMonth(m){
  return [data.days,data.care,data.reviews,data.sitting].some(obj=>Object.keys(obj||{}).some(k=>monthOf(k)===m))
 }
-function journalMonths(){
- const months=[...new Set([monthOf(today),...([data.days,data.care,data.reviews,data.sitting].flatMap(o=>Object.keys(o||{}).map(monthOf)))])].filter(m=>editable(m+'-01')).sort().reverse()
- show('Looking Back','<h2>Monthly journal</h2>'+months.map(m=>row(monthTitle(m)+(data.reviews?.[m]?' · Saved':''),"lookBack('"+m+"')")).join(''))
-}
 const reviewPrompts=['When did drinking less feel easiest?','What helped that you’d like to do again?','What could you stop asking of yourself next month?']
 function lookBack(m){
  if(!editable(m+'-01'))return
@@ -67,8 +52,8 @@ function lookBack(m){
  shown('food')&&(s.free+s.meat)&&amount(s.free,'meat-free day')+' out of '+(s.free+s.meat)+' recorded.',
  time&&durationText(time)+' of quiet sitting.',
  shown('weight')&&data.preferences?.average&&s.avg!=null&&rounded(s.avg)+' lb average'+(prev!=null?' · '+rounded(prev)+' lb last month':'')+'.']
- const excerpts=journalList(m,3,true)
- show('Monthly review'+(m<'2027'?' · Practice':''),`<h2>${monthTitle(m)}</h2><div class="season">${lines.filter(Boolean).map(l=>'<p>'+l+'</p>').join('')}</div>${excerpts?'<details><summary>From your journal</summary>'+excerpts+'</details>':''}<form onsubmit="event.preventDefault();saveReview('${m}',this)">${reviewPrompts.map((q,i)=>'<label>'+q+'<textarea maxlength="3000">'+esc(data.reviews?.[m]?.[i]||'')+'</textarea></label>').join('')}<button class="primary">Save reflection</button></form>${row('Monthly journal','journalMonths()')}`)
+ const excerpts=journalList(m,true).slice(0,3).join('')
+ show('Monthly review'+(m<'2027'?' · Practice':''),`<h2>${monthTitle(m)}</h2><div class="season">${lines.filter(Boolean).map(l=>'<p>'+l+'</p>').join('')}</div>${excerpts?'<details><summary>From your journal</summary>'+excerpts+'</details>':''}<form onsubmit="event.preventDefault();saveReview('${m}',this)">${reviewPrompts.map((q,i)=>'<label>'+q+'<textarea maxlength="3000">'+esc(data.reviews?.[m]?.[i]||'')+'</textarea></label>').join('')}<button class="primary">Save reflection</button></form>`)
 }
 function saveReview(m,f){(data.reviews??={})[m]=Array.from(f.querySelectorAll('textarea'),x=>x.value.trim());commit()}
 const springDays=[

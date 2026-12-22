@@ -6,14 +6,14 @@ Tend is a private daily journal for drinking less. It runs in the browser with n
 
 For a quick desktop preview, extract the entire branch ZIP and open `index.html` in a browser. Use sample entries. Local file viewers can restrict scripts, storage and image downloads. For the full experience, run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit [localhost](http://127.0.0.1:8000/). This uses separate browser storage from your regular installation.
 
-1. In **Today**, set a morning intention or make a check-in. To change a day, tap its date. A day without a check-in stays blank.
+1. In **Today**, make a check-in and log any habits you track: exercise sessions, food, or weight in pounds. Below them is one suggestion that fits the moment, such as a morning intention, a letter that is due or the daily reading. **Not now** moves on for the day. To change a recent day, tap its date. A day without a check-in stays blank.
 2. Write down something that helped. Choose **Keep this note close** if you want your most recent selected note this year on Today and in **Craving help**. Your personal plan, today's intention and letters are available there when unlocked. Recording a passed urge is separate from logging the day.
-3. In **Journal**, tap a date to see its entries. Switch to **Year** for patterns, weekend counts and a savings estimate. Only days logged without alcohol add to that year’s painting. Correcting an entry redraws the painting.
-4. In **Habits**, log exercise sessions, weight in pounds or days with and without meat. These are optional. Customize hides a tracker without deleting its history. Weight averages in monthly reviews are opt-in. Weeks start Monday.
-5. In **Practice**, read a short passage, answer its question or sit with it. Each of the 53 readings has its own question. When you revisit a reading, you can reopen your earlier answer. **Saved** keeps bookmarks from the earlier edition with their original text and exercise. **Sit** includes timed practices and the spring retreat. Keep the screen awake for the closing bell.
-6. In **My why**, write your reason, first step or letters for a hard moment. You can also seal a letter for a future date. It becomes available in the app when you return on or after that date. No email or notification is sent.
+3. In **Journal**, tap **Write** to start any kind of entry. Your writing is gathered by month, with a monthly review for each. **Letters** holds words for a hard moment and sealed letters for a future date, which become available in the app on or after that date. No email or notification is sent. **My why** holds your reason and first step.
+4. In **Garden**, see your painting, calendar and habit trends. Tap a date to view or edit it. Switch to **Year** for patterns, weekend counts and a savings estimate. Only days logged without alcohol add to that year’s painting. Correcting an entry redraws the painting.
+   Habits are optional. **Customize** in Garden or Settings hides a tracker without deleting its history. Weight averages in monthly reviews are opt-in. Weeks start Monday.
+5. In **Practice**, read a short passage, answer its question or sit with it. Each of the 53 readings has its own question. When you revisit a reading, you can reopen your earlier answer. **Saved** keeps bookmarks from the earlier edition with their original text and exercise. **Sit** includes timed practices and the spring retreat. **Play** opens Still Life. Keep the screen awake for the closing bell.
 
-The settings menu includes a simplified Today view. Before January 1, 2027, the calendar is for practice. The app uses the local device date and keeps prior years available in Journal. Your words, letters and bookmarks carry over. The app records days with and without alcohol, without drink quantities.
+The settings menu includes a simplified Today view. Before January 1, 2027, the calendar is for practice. The app uses the local device date and keeps prior years available in Garden. Your words, letters and bookmarks carry over. The app records days with and without alcohol, without drink quantities.
 
 ## Using an existing installation
 
@@ -34,7 +34,7 @@ For GitHub Pages, serve the repository root with `index.html` at the top level. 
 Run `node tests/regression.cjs` with Node 20 or later. For optional browser tests, install Python Playwright and its Chromium or WebKit browser. Run `python3 tests/mobile.py` or `BROWSER=webkit python3 tests/mobile.py`. Set `BROWSER_PATH` if using a custom executable. These tests use a temporary local server and synthetic data. They never need an actual journal.
 ## December 19, 2026 · Still Life
 
-Built on redesign/daily-practice at 6fe88d9. Launch from Practice or Craving help. Drag to rotate or tilt the miniature. Tap the glint or the large button to inspect a mechanism. Use the map to move between five places or replay a completed puzzle in the current location. The eye hides the controls. Sound is optional and starts off each time.
+Built on redesign/daily-practice at 6fe88d9. Launch from Practice → Play or Craving help. Drag to rotate or tilt the miniature. Tap the glint or the large button to inspect a mechanism. Use the map to move between five places or replay a completed puzzle in the current location. The eye hides the controls. Sound is optional and starts off each time.
 
 All 15 puzzles are handcrafted. The game runs locally using two canvases for geometry and effects, with no external libraries, audio files or network calls. Game progress and unfinished moves are saved unencrypted under tend.still-life.v1 on this origin. They contain no journal data and are separate from Tend backups. Play in one tab at a time. An interrupted replay leaves the original completion intact.
 

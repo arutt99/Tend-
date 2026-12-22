@@ -291,3 +291,41 @@ dialog.retreat{max-width:none;max-height:none;width:100%;height:100dvh;overflow:
 
 dialog.miniature{width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;margin:0;border:0;border-radius:0;background:#102631}
 dialog.miniature iframe{width:100%;height:100%;display:block;border:none}
+
+/* Habit rows, suggestion and tab-specific cards */
+.habitCard{padding-bottom:calc(var(--pad) - 12px)}
+.habits{margin-top:6px}
+.habit{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:7px 0;border-radius:0;text-align:left;font-weight:500}
+.habit+.habit{border-top:1px solid var(--line)}
+.habit>svg{color:var(--green);width:20px;height:20px}
+.habit>span:first-of-type{flex:1;min-width:0}
+.habit .sub{display:block;font-size:13px;font-weight:400}
+.habitValue{color:var(--green);font-weight:600;font-size:15px;text-align:right}
+.habitAdd{border:1px solid #b3bfb3;color:var(--green);border-radius:20px;padding:5px 15px;font-size:14px}
+.pair{display:flex;gap:6px}
+.pair button{border:1px solid #b3bfb3;color:var(--green);border-radius:22px;padding:5px 12px;font-size:14px;min-height:44px;white-space:nowrap}
+.pair [aria-pressed=true]{background:var(--green);border-color:transparent;color:white}
+dialog .habits{border-bottom:1px solid var(--line);margin:0 0 12px}
+.idea{background:linear-gradient(125deg,var(--wash),#fffaf2 110%)}
+.idea small{color:var(--twig)}
+.idea h2{font-size:28px;margin:12px 0 8px}
+.idea p{margin:0 0 18px}
+.keepsake{grid-column:1/-1;display:block;width:100%;padding:18px 12px 4px;text-align:center}
+.keepsake .excerpt{font:20px/1.45 var(--serif);color:#35433b;margin-top:4px}
+.page>.row .primary{min-height:46px;padding:8px 18px}
+.gardenCard,.place{display:block;width:100%;padding:0;overflow:hidden;border-radius:var(--radius);border:1px solid #4038211c;background:var(--card);text-align:left}
+#preview{display:block;height:clamp(190px,52vw,300px);overflow:hidden}
+#preview canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.gardenCard .row{padding:12px var(--pad)}
+.place{background:#142e35;color:#fff6e2}
+.place img{display:block;width:100%;height:auto;aspect-ratio:1/.86;object-fit:cover}
+.place>span{display:block;padding:4px var(--pad) var(--pad)}
+.placeTitle{display:block;font:30px/1.2 var(--serif)}
+.place .sub{display:block;color:#d5dfd9;margin:6px 0 14px}
+.placeGo{display:flex;align-items:center;gap:8px;color:#ffd98b}
+@media(hover:hover){.place:hover:not(:disabled){background-color:#193840}}
+@media(max-width:365px){.pair button{padding-inline:9px;font-size:13px}.habit{gap:8px}}
+.checkCard>.row:first-child{min-height:44px}
+.intention>svg:only-of-type{width:22px;margin-left:0}
+.tally strong,.habit>span:first-of-type,.row>.sub{overflow-wrap:normal;flex-shrink:0}
+@media(max-width:365px){.habit>svg{display:none}.habitValue{font-size:14px}}

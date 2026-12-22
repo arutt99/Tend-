@@ -1,9 +1,8 @@
-// Today and the date editor share the same day, even when entered from Habits.
+// Today shows one day: check in, log habits, then a single suggestion.
 function morningLine(k){return data.days[k]?.morning?.[0]||''}
 function intention(k){
  const words=morningLine(k)
- if(!words&&k===today&&new Date().getHours()>=15)return ''
- return btn(icon('Today')+`<span>${words?`<span class="sub">Morning intention</span><span class="excerpt">${esc(words)}</span>`:'Set a morning intention'}</span>`+icon(words?'edit':'arrow'),`entry('${k}','morning')`,'intention')
+ return words?btn(icon('Today')+`<span><span class="sub">Morning intention</span><span class="excerpt">${esc(words)}</span></span>`+icon('edit'),`entry('${k}','morning')`,'intention'):''
 }
 function weekStrip(){
  return `<div class="week" aria-label="Last seven days">${Array.from({length:7},(_,i)=>{
@@ -19,7 +18,7 @@ function choices(k){
 function check(k){
  const d=data.days[k]||{},logged=d.drink!=null
  return `<div class="row"><small>Alcohol check-in</small>${logged?btn('Undo check-in',`mark('${k}',null)`,'link sub'):''}</div><h3>${k===today?'How was today?':'How was this day?'}</h3>
- ${choices(k)}<div class="detailActions">${btn(icon('edit')+(d.note?'Read or edit note':'Add a note'),`note('${k}')`,'link')}${dailyExtras(k)}</div>${dayConnections(k)}`
+ ${choices(k)}<div class="detailActions">${btn(icon('edit')+(d.note?'Read or edit note':'Add a note'),`note('${k}')`,'link')}${dailyExtras(k)}</div>${habitRows(k,true)}${dayConnections(k)}`
 }
 function dayConnections(k){
  const d=data.days[k]||{},extra=[]
@@ -27,7 +26,6 @@ function dayConnections(k){
  for(const [i,words] of Object.entries(d.responses||{})){
   if(words&&readings[i])extra.push(row('On “'+readings[i][0]+'”',`respond(${Number(i)},'${k}')`))
  }
- if(['movement','food','weight'].some(shown))extra.push(row('Habits'+(habitLine(k)?' · '+habitLine(k):''),`openHabits('${k}')`))
  return extra.length?'<div class="connections">'+extra.join('')+'</div>':''
 }
 function mark(k,v){
@@ -41,7 +39,7 @@ function mark(k,v){
 function dayCard(simple){
  const k=today,d=data.days[k]||{},logged=d.drink!=null
  let body=logged?`<h2 class="outcome">${icon(d.drink?'drop':'leaf')}${d.drink?'I drank today':'No alcohol today'}</h2>`:choices(k)
- const header=`<div class="row"><small>Daily check-in</small>${logged?btn(icon('edit')+' Edit',`editDay('${k}')`,'link'):simple?'':btn(icon('Year')+' Past day','pastDay()','link')}</div>`
+ const header=`<div class="row"><small>Daily check-in</small>${logged?btn(icon('edit')+' Edit',`editDay('${k}')`,'link'):''}</div>`
  if(simple)return `<article class="checkCard">${header}${body}${logged?btn('Undo check-in',`mark('${k}',null)`,'link'):''}${btn(icon('bell')+' Sit for a minute','sit(60)','intention')}</article>`
  if(logged)body+=`<div class="row follow">${btn(icon('edit')+(d.note?'Read your note':d.drink?'What led up to it?':'What helped today?'),`note('${k}')`,'link')}${btn(d.tags?.length?amount(d.tags.length,'tag'):'+ Feelings',`tagDay('${k}')`,'link')}</div>`
  return `<article class="checkCard">${header}${body}${weekStrip()}${intention(k)}</article>`
@@ -49,29 +47,47 @@ function dayCard(simple){
 function home(){
  const hour=new Date().getHours(),time=hour<5?'evening':hour<12?'morning':hour<18?'afternoon':'evening'
  const n=clearDays(year).length,simple=data.simple
- const gardenLink=btn(icon('leaf')+' My garden'+(n?' · '+amount(n,'day'):'')+icon('chevron'),'garden(year)','gardenBtn')
- const invite=simple?'':invitations()
- const welcome=greeting()
- return `<section class="hero"><small>${pretty(today)}</small><h1>Good ${time}.</h1>${simple?'':gardenLink}</section>
+ const habits=simple?'':habitRows(today)
+ const gardenLink=n&&!simple?btn(icon('leaf')+' '+amount(n,'alcohol-free day')+icon('chevron'),'go(2)','gardenBtn'):''
+ return `<section class="hero"><small>${pretty(today)}</small><h1>Good ${time}.</h1>${gardenLink}</section>
  <div class="daily">
-  <div class="dayColumn">${welcome}${dayCard(simple)}
-   <article><small>Quiet puzzle game</small>${row('Play Still Life','stillLife()')}</article>
-   ${invite?`<aside class="invites">${invite}</aside>`:''}
-   ${simple?simpleToggle():''}
-  </div>
-  ${simple?'':reading(indexDay())}
-  ${simple?'':rituals()}
-  ${simple?'':memoryCard()}
+  <div class="dayColumn">${greeting()}${dayCard(simple)}</div>
+  ${simple?'':`<div class="dayColumn">${habits?`<article class="habitCard"><small>Habits</small>${habits}</article>`:''}${suggestion()}</div>${keepsake()}`}
  </div>`
 }
-function memoryCard(){
+// One thing at a time. "Not now" moves to the next idea for the rest of the day.
+function ideas(){
+ const d=data.days[today]||{},hour=new Date().getHours(),m=monthOf(today),day=+today.slice(8),list=[]
+ const due=(data.post||[]).findIndex(l=>l.due<=today&&!l.opened)
+ const review=monthOf(shift(today,1))!==m?m:day<=7?offsetMonth(m,-1):null
+ const add=(id,name,title,text,label,action)=>list.push({id,name,title,text,label,action})
+ if(due>=0)add('letter','envelope','A letter from your past self','You asked to open this today.','Open letter',`openPost(${due})`)
+ if(d.drink===1&&!d.again)add('again','edit','Looking back on a drink','Three short questions, whenever you feel ready.','Take a look',`entry('${today}','again')`)
+ if(hour>=5&&hour<12&&!morningLine(today))add('morning','Today','Set a morning intention',questions.morning[0],'Write intention',`entry('${today}','morning')`)
+ if(hour>=12&&sunday()===today&&!d.weekly)add('weekly','Journal','Sunday reflection','Look back over the week before the next one starts.','Reflect',`entry('${today}','weekly')`)
+ if(hour>=17&&!d.evening)add('evening','leaf','Evening gratitude',questions.evening[0],'Write it down',`entry('${today}','evening')`)
+ if(review&&!data.reviews?.[review]&&hasMonth(review)&&!(review<'2027'&&today>='2027'))add('review','Journal','Look back on '+monthTitle(review),'See how the month went and keep what helped.','Review month',`lookBack('${review}')`)
+ if(m.endsWith('-01')&&!data.post?.some(l=>l.sent.startsWith(year+'-')))add('may','envelope','Write to your May self','Leave yourself a few words for when the year is no longer new.','Write letter','composePost()')
+ if((m.endsWith('-05')||m.endsWith('-04')&&day>=24)&&!springDays.every((_,i)=>data.spring?.[year]?.[i]))add('spring','lotus','Seven days of returning','A spring retreat, about five minutes a day.','See the days','retreatMenu()')
+ if(!hasWhy())add('why','My why','What would you like to have more time for?','Your reason will be here, and in Craving help, when you need it.','Write your reason','editWhy()')
+ return list
+}
+function suggestion(){
+ const later=data.later?.day===today?data.later.ids:[]
+ const idea=ideas().find(x=>!later.includes(x.id))
+ if(!idea)return reading(indexDay())
+ return `<article class="idea"><small>${icon(idea.name)}For now</small><h2>${idea.title}</h2><p>${idea.text}</p><div class="row">${btn(idea.label,idea.action,'outline')}${btn('Not now',`notNow('${idea.id}')`,'link sub')}</div></article>`
+}
+function notNow(id){
+ if(locked)return
+ if(data.later?.day!==today)data.later={day:today,ids:[]}
+ data.later.ids.push(id);save();render()
+}
+function keepsake(){
  const last=recentNote()
- if(last){
-  const [k,d]=last
-  return `<article class="memory"><small>${icon('book')}From your journal</small><p class="excerpt">${esc(d.note)}</p>${row(pretty(k),`note('${k}')`)}</article>`
- }
- if(hasWhy())return `<article class="memory"><small>${icon('My why')}My reason</small><p class="excerpt">${esc(data.why)}</p>${row('My words and plan','go(4)')}</article>`
- return `<article class="memory"><small>${icon('My why')}My reason</small><h3>What would you like to have more time for?</h3>${row('Write your reason','go(4);editWhy()')}</article>`
+ if(last)return `<button class="keepsake" onclick="note('${last[0]}')"><span class="sub">A note I kept</span><span class="excerpt">${esc(last[1].note)}</span></button>`
+ if(hasWhy())return `<button class="keepsake" onclick="editWhy()"><span class="sub">My reason</span><span class="excerpt">${esc(data.why)}</span></button>`
+ return ''
 }
 function recentNote(){
  // Only resurface notes the writer explicitly chose to keep close.
@@ -96,11 +112,10 @@ function saveNote(k){
 }
 function hasWhy(){return data.why&&data.why!=='I want to be present for the people and moments that matter.'}
 function hasPlan(){return data.plan&&data.plan!=='I’ll step away, pour a glass of water and reach out to someone I trust.'}
-function why(){
+function whyPanel(){
  const words=hasWhy()?`<blockquote class="preserve">${esc(data.why)}</blockquote>`:'<h3>What do you want to be free to do?</h3>'
  const plan=hasPlan()?`<hr><small>When I want a drink</small><p class="preserve">${esc(data.plan)}</p>`:'<p>Choose a first step for the moment you want a drink.</p>'
- return `<section class="page stack"><h1>My why</h1><article class="memory"><small>${icon('My why')}My reason</small>${words}${plan}${btn(icon('edit')+(hasWhy()||hasPlan()?'Edit my words':'Write my reason'),'editWhy()','outline')}</article>
- ${letterCard()}${postBox()}<details class="panel"><summary>Changing a family pattern</summary>${[1,19,29,41,49].map(i=>row(readings[i][0],'read('+i+')')).join('')}</details></section>`
+ return `<article class="memory"><small>${icon('My why')}My reason</small>${words}${plan}${btn(icon('edit')+(hasWhy()||hasPlan()?'Edit my words':'Write my reason'),'editWhy()','outline')}</article>`
 }
 function editWhy(){
  show('My why',`<h2>In my own words</h2><label>What do I want to remember?<textarea maxlength="320" id="why" placeholder="I want my Saturday mornings back.">${esc(hasWhy()?data.why:'')}</textarea></label><label>When I want a drink, what will I do first?<textarea id="plan" maxlength="500" placeholder="I’ll walk around the block before I decide.">${esc(hasPlan()?data.plan:'')}</textarea></label>${btn('Save my words','saveWhy()','primary')}<p class="sub">Your reason appears on Today unless you’ve chosen to keep a note close. Both appear in Craving help.</p>`)

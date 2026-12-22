@@ -2,10 +2,6 @@ let viewedYear,historyMode='Month'
 function durationText(seconds){
  return [Math.floor(seconds/60)?Math.floor(seconds/60)+' min':'',seconds%60?seconds%60+' sec':''].filter(Boolean).join(' ')
 }
-function openJournal(k){
- if(!editable(k))return
- modal.close();finishSession();page=1;historyMode='Month';viewedYear=+k.slice(0,4);month=+k.slice(5,7)-1;render();scrollTo(0,0);editDay(k)
-}
 function changePeriod(step){
  if(historyMode==='Year'){
   const y=viewedYear+step
@@ -30,7 +26,19 @@ function dayState(k){return ['yes','no'][data.days[k]?.drink]||''}
 function monthDays(y,m){
  return Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>key(new Date(y,m,i+1)))
 }
-function calendar(){
+function gardenCard(y){
+ const n=clearDays(y).length
+ return `<button class="gardenCard" onclick="garden(${y})"><span id="preview" aria-hidden="true"></span><span class="row"><span>${n?'My painting · '+y:'A blank page for '+y}</span>${icon('arrow')}</span></button>`
+}
+let previewKey='',previewArt
+function paintPreview(){
+ const holder=$('#preview')
+ if(!holder)return
+ const n=clearDays(viewedYear).length,stamp=viewedYear+'|'+n
+ if(stamp!==previewKey){previewArt=scrollArt(viewedYear,n,1);previewKey=stamp}
+ holder.replaceChildren?.(previewArt)
+}
+function gardenPage(){
  const y=viewedYear,m=y+'-'+pad(month+1),annual=historyMode==='Year'
  const keys=daysFor(y).filter(k=>annual||monthOf(k)===m)
  const count=keys.filter(k=>data.days[k].drink===0).length
@@ -46,18 +54,17 @@ function calendar(){
   const dot=hasWriting(k)||habitLine(k)||data.sitting?.[k]||data.days[k]?.passed
   return `<button class="${dayState(k)} ${dot?'annotated':''}" ${k===today?'aria-current="date"':''} aria-label="${pretty(k)} · ${['No alcohol','I drank'][data.days[k]?.drink]||'Unmarked'}${dot?', includes entries':''}" ${k>today?'disabled':''} onclick="editDay('${k}')">${i+1}</button>`
  }).join('')}</div>`
- const more=annual?stats(y):`<article><small>In your own words</small>${journalList(m,3)||'<p>Notes, intentions and reading responses for this month will appear here.</p>'}${row('All journal entries','archive()')}${row((data.reviews?.[m]?'Revisit':'Review')+' '+monthTitle(m),`lookBack('${m}')`)}${row('All monthly reviews','journalMonths()')}</article>`
- return `<section class="page stack"><div class="row"><h1>Journal</h1>${btn(icon('Year')+' Past day','pastDay()','link')}</div>
- ${segments(['Month','Year'],historyMode,'changeHistory')}
+ const habits=habitTrends(annual?y+'-'+(y===year?today.slice(5,7):'12'):m,annual)
+ return `<section class="page stack"><h1>Garden</h1>
+ ${gardenCard(y)}${segments(['Month','Year'],historyMode,'changeHistory')}
  <article class="dateCard">${selector}${y<2027?'<small>Practice calendar</small>':''}${summary}${grid}${legend}
  <p class="sub">${annual?'Choose a month to see its dates.':'Tap a date to view or edit it. A small dot marks a note, practice or habit.'}</p></article>
- ${more}${btn(icon('leaf')+' My garden · '+y,'garden('+y+')','outline')}</section>`
+ ${annual?stats(y):''}${habits}</section>`
 }
-function journalList(m,limit=Infinity,preview=false){
- const keys=Object.keys(data.days).filter(k=>editable(k)&&hasWriting(k)&&(!m||monthOf(k)===m)).sort().reverse()
- return keys.slice(0,limit).map(k=>{
+function journalList(m,preview=false){
+ return Object.keys(data.days).filter(k=>editable(k)&&hasWriting(k)&&monthOf(k)===m).sort().reverse().map(k=>{
   const d=data.days[k],excerpt=d.note||d.evening?.[0]||d.morning?.[0]||Object.values(d.responses||{}).find(Boolean)||d.again?.find(Boolean)||d.weekly?.find(Boolean)
   if(preview)return `<p class="preserve"><span class="sub">${pretty(k)}</span><br>${esc(excerpt||'')}</p>`
-  return row(`<span><span class="sub">${pretty(k)}${m?'':', '+k.slice(0,4)}</span><span class="excerpt">${esc(excerpt||'')}</span></span>`,`editDay('${k}')`)
- }).join('')
+  return row(`<span><span class="sub">${pretty(k)}</span><span class="excerpt">${esc(excerpt||'')}</span></span>`,`editDay('${k}')`)
+ })
 }

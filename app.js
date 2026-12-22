@@ -1,12 +1,13 @@
 const $=s=>document.querySelector(s), main=$('main'), modal=$('dialog')
 const paths={
-Habits:'M12 22Q13 9 20 6M12 15Q2 16 2 6Q11 5 12 15M13 11Q12 2 22 2Q23 12 13 11',
+Garden:'M12 22Q13 9 20 6M12 15Q2 16 2 6Q11 5 12 15M13 11Q12 2 22 2Q23 12 13 11',
 chevron:'M9 6l6 6-6 6',
 movement:'M2 13h5l3-9 4 16 3-9h5',
 scale:'M5 3h14q2 0 2 3v13q0 2-2 2H5q-2 0-2-2V6q0-3 2-3M7 8a9 9 0 0 1 10 0M12 11l2-3',
 envelope:'M2 5h20v14H2zM2 5l10 8L22 5',
 Today:'M2 18h20M5 21h14M6 15a6 6 0 0 1 12 0M12 2v4M3 6l3 3m15-3-3 3M1 14h2m18 0h2',
-Journal:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1',
+Journal:'M5 3h12q2 0 2 2v14q0 2-2 2H5zM8 3v18M11 8h5M11 12h5',
+Year:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1',
 Practice:'M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14',
 'My why':'M12 21C-9 7 7-2 12 7 17-2 33 7 12 21Z',
 bell:'M4 17h16l-2-4V9A6 6 0 0 0 6 9v4zM10 20q2 3 4 0M12 1v2',
@@ -17,7 +18,7 @@ drop:'M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z',
 book:'M6 3h12v18l-6-4-6 4Z',arrow:'M3 12h17m-7-7 7 7-7 7',x:'M5 5l14 14M19 5 5 19',edit:'M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4',
 wave:'M2 9q3-3 6 0t6 0t8 0M2 15q3-3 6 0t6 0t8 0'
 }
-const icon=(name,fill=false)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name==='Year'?'Journal':name]}"/></svg>`
+const icon=(name,fill=false)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
 const enso=`<svg viewBox="0 0 50 50" aria-hidden="true"><path fill="#25352e" d="M40 13C26-3 5 10 8 29C10 46 36 49 42 30C44 23 42 19 39 15L42 17L40 12Q48 20 46 30C40 55 4 52 2 27C0 4 28-6 40 13M35 12C19 4 8 15 11 30C5 17 20 1 35 12M15 42Q32 51 43 34Q35 53 15 42"/><circle cx="39" cy="11" r="5" fill="#b55237"/></svg>`
 const btn=(txt,action,c='',label='')=>`<button class="${c}" onclick="${action}" ${label?'aria-label="'+label+'"':''}>${txt}</button>`
 const row=(s,a)=>btn(s+icon('arrow'),a,'rowbtn')
@@ -28,7 +29,7 @@ const storageKey='stillwater.1'+location.pathname.replace(/index.html$/,'')
 let today=key(new Date()), year=+today.slice(0,4),month=+today.slice(5,7)-1, page=0,timer,toastTimer,audio,secret,salt,raw
 const blank=()=>({days:{},saved:[],why:'',plan:''})
 let homeHour,data=blank()
-const tabs=['Today','Journal','Habits','Practice','My why']
+const tabs=['Today','Journal','Garden','Practice']
 function show(label,body){
 modal.className=""
 modal.setAttribute?.("aria-label",label)
@@ -41,8 +42,8 @@ modal.scrollTop=0
 
 function toast(msg){clearTimeout(toastTimer);let el=$('[role=status]');el.textContent=msg;toastTimer=setTimeout(()=>el.textContent='',3000)}
 function go(n){
- if(n===2)tendDay=today
- if(n===1){viewedYear=year;month=date(today).getMonth();historyMode='Month'}
+ if(n===1)journalShelf='Entries'
+ if(n===2){viewedYear=year;month=date(today).getMonth();historyMode='Month'}
  if(n===3){shelf='Read';topic=-1}
  page=n;finishSession();modal.close();render();scrollTo(0,0)
 }
@@ -50,9 +51,10 @@ function render(){
  if(locked)return
  homeHour=new Date().getHours();document.body.dataset.season=seasonIndex();document.body.className=page?'':'home'
  const nav=tabs.map((t,i)=>`<button onclick="go(${i})" ${page===i?'aria-current="page" class="active"':''}>${icon(t)}${t}</button>`).join('')
- $('header').innerHTML=btn(enso+'Tend','go(0)','brand','Tend home')+'<nav aria-label="Main">'+nav+'</nav><div class="actions">'+btn(icon('lotus')+' Craving help','pause()','help')+btn(icon('bell'),'ring()','','Ring meditation bell')+btn(icon('settings'),'settings()','','Settings')+'</div>'
- main.innerHTML=[home,calendar,tend,practicePage,why][page]()+`<footer>${year<2027?'Practice mode · A fresh calendar starts January 1, 2027':''}</footer>`
+ $('header').innerHTML=btn(enso+'Tend','go(0)','brand','Tend home')+'<nav aria-label="Main">'+nav+'</nav><div class="actions">'+btn(icon('lotus')+' Craving help','pause()','help')+btn(icon('settings'),'settings()','','Settings')+'</div>'
+ main.innerHTML=[home,journalPage,gardenPage,practicePage][page]()+`<footer>${year<2027?'Practice mode · A fresh calendar starts January 1, 2027':''}</footer>`
  if(!page)paintHome()
+ if(page===2)paintPreview()
 
 }
 function pastDay(){
@@ -102,10 +104,10 @@ localStorage.setItem(storageKey,next);raw=next;return true
 return pending
 }
 function settings(){
-show('Tend',`<h2>Settings</h2>${simpleToggle()}${row('Customize habits','careOptions()')}${row('Monthly journal','journalMonths()')}<p>Check-ins and notes stay in this browser. Clearing site data can erase them. No accounts, analytics or automatic sync.</p>
+show('Tend',`<h2>Settings</h2>${simpleToggle()}${row('Customize habits','careOptions()')}<p>Check-ins and notes stay in this browser. Clearing site data can erase them. No accounts, analytics or automatic sync.</p>
 ${secret?row('Lock now','lock()')+row('Download encrypted backup','backup()'):row('Set a passphrase','protect()')}
 ${row('Restore encrypted backup','restore()')}
-<p class="sub">${secret?'Encrypted on this device. Locks when hidden.':'Unlocked. Anyone with access to this browser or scripts on this web origin may read your data. Set a passphrase for encryption.'} Use a dedicated web origin. External links open other services.</p><p class="sub">Through December 31, 2026, entries are for practice. A new calendar opens each January 1, using local time. Your words and bookmarks carry over. Use the Journal tab to revisit previous years.</p>`)
+<p class="sub">${secret?'Encrypted on this device. Locks when hidden.':'Unlocked. Anyone with access to this browser or scripts on this web origin may read your data. Set a passphrase for encryption.'} Use a dedicated web origin. External links open other services.</p><p class="sub">Through December 31, 2026, entries are for practice. A new calendar opens each January 1, using local time. Your words and bookmarks carry over. Use the Garden tab to revisit previous years.</p>`)
 }
 function protect(){show('Privacy','<h2>Set a passphrase</h2><p>Use at least 10 characters. Keep it safe. Forgotten passphrases cannot be recovered.</p><input type="password" aria-label="New passphrase" placeholder="Passphrase" id="pw"><input type="password" aria-label="Repeat passphrase" placeholder="Repeat passphrase" id="again">'+btn('Enable encryption','secure()','primary'))}
 async function secure(){
@@ -125,7 +127,7 @@ function restore(){show('Restore','<h2>Open a backup</h2><p>This replaces all en
 let locked=false,paintReady=true
 window.addEventListener("pagehide",()=>{if(secret)lock()})
 function lock(){
-locked=true;paintKey='';finishSession();clearTimeout(toastTimer);$('[role=status]').textContent='';$('#art').replaceChildren?.();document.body.className='';modal.close();modal.innerHTML='';data=blank();secret=null;$('header').innerHTML=''
+locked=true;paintKey='';previewKey='';previewArt=null;finishSession();clearTimeout(toastTimer);$('[role=status]').textContent='';$('#art').replaceChildren?.();document.body.className='';modal.close();modal.innerHTML='';data=blank();secret=null;$('header').innerHTML=''
 main.innerHTML='<section class="page"><article><h2>Tend</h2><form onsubmit="event.preventDefault();unlock(false)"><input id="pw" type="password" autocomplete="current-password" aria-label="Passphrase" placeholder="Passphrase"><button class="primary">Unlock</button></form>'+row('Craving help','pause()')+row('Restore a backup','restore()')+'</article></section>'
 }
 async function unlock(importing){

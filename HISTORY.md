@@ -1,5 +1,11 @@
 # Tend development history
 
+## December 22, 2026 · Four tabs
+
+Reorganized the app so each feature has one home: Today, Journal, Garden and Practice. Habits are logged on Today or a date's sheet and summarized in Garden. Journal gathers all writing, letters and My why behind one Write menu. Today offers a single suggestion at a time. Still Life moved from Today to Practice → Play and remains in Craving help. The bell moved to Practice → Sit.
+
+The storage key, journal format and encrypted backups are unchanged, apart from an optional `later` field that remembers suggestions dismissed today. Offline cache is now 14.
+
 ## December 19, 2026 · Still Life and garden
 
 Added Play Still Life directly below the Today check-in, including in simplified Today, and labeled the Practice launcher. My garden starts on textured paper and shows the marks earned through alcohol-free check-ins in the selected year. The Today lake retains its existing day and night appearance. Updated the offline cache to 13. The app reads existing journal and puzzle progress from the same storage keys.
