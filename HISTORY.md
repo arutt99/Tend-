@@ -2,9 +2,9 @@
 
 ## December 22, 2026 · Library readings
 
-Replaced the 53 daily reflections with 53 new ones and added 30 longer readings, each with a practice and a question. Seven of them form A week with craving. Both draw on Charlotte Joko Beck, Ezra Bayda, Diane Eshin Rizzetto, Barry Magid, Guo Gu, Pema Chödrön, Toni Packer, Shunryu Suzuki, Henry Shukman, Dōgen and early discourses translated by Bhikkhu Sujato. Modern books are summarized, with short credited quotations. Quotations were checked by script against the source texts. The passage attributed to Bodhidharma is a free rendering, compared with the text on Chinese Wikisource. Books and extracted text stay out of the repository.
+Replaced the 53 daily reflections with 90 new ones and added 47 longer readings, each with a practice and a question. Seven of them form A week with craving. Both draw on Charlotte Joko Beck, Ezra Bayda, Diane Eshin Rizzetto, Barry Magid, Guo Gu, Pema Chödrön, Toni Packer, Shunryu Suzuki, Henry Shukman, Dōgen and early discourses translated by Bhikkhu Sujato. Modern books are summarized, with short credited quotations. Quotations were checked by script against the source texts. The passage attributed to Bodhidharma is a free rendering, compared with the text on Chinese Wikisource. Books and extracted text stay out of the repository.
 
-The earlier reflections keep their IDs 0–52, so saved answers and bookmarks open their original text. New reflections use 53–105. Longer readings use `t0`, `t1` and so on in the same saved fields, which earlier versions ignore. The storage key and backup format are unchanged. Offline cache is now 16.
+The earlier reflections keep their IDs 0–52, so saved answers and bookmarks open their original text. New reflections use 53–142. Longer readings use `t0`, `t1` and so on in the same saved fields, which earlier versions ignore. The storage key and backup format are unchanged. Offline cache is now 17.
 
 Every reading and short passage was checked again against its subjects. Loose matches were removed, and each listing now says why the reading belongs under the chosen subject. Six short passages fit no subject and appear only in the full list.
 
