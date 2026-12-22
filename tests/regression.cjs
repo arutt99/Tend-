@@ -4,37 +4,103 @@ const read=f=>fs.readFileSync(__dirname+'/../'+f,'utf8')
 const scripts=Array.from(read('index.html').matchAll(/script src="(.*?)"/g),x=>read(x[1]))
 let store=null
 const nodes={}
-const box={Image:class {},document:{querySelector:q=>nodes[q]??={style:{},close(){},showModal(){}},body:{dataset:{}},addEventListener(){}},window:{addEventListener(){}},location:{pathname:'/',protocol:'file:'},navigator:{},setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},scrollTo(){},localStorage:{getItem:()=>store,setItem:(k,v)=>{store=v}},alert:m=>{throw Error(m)},confirm:()=>true,crypto:require('crypto').webcrypto,atob,btoa,TextEncoder,TextDecoder,assert,console}
+const artCalls=[]
+const gradient={addColorStop(){}}
+const artContext=new Proxy({}, {get:(_target,method)=> (...args)=>{
+ artCalls.push([method,args])
+ return gradient
+}})
+const canvas={getContext:()=>artContext,toDataURL:()=> 'data:image/png;base64,synthetic'}
+const box={artCalls,Image:class {},Path2D:class {},document:{createElement:()=>canvas,querySelector:q=>nodes[q]??={style:{},close(){},showModal(){}},body:{dataset:{}},addEventListener(){}},window:{addEventListener(){}},location:{pathname:'/',protocol:'file:'},navigator:{},setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},scrollTo(){},localStorage:{getItem:()=>store,setItem:(k,v)=>{store=v}},alert:m=>{throw Error(m)},confirm:()=>true,crypto:require('crypto').webcrypto,atob,btoa,TextEncoder,TextDecoder,assert,console}
 const test=vm.runInNewContext(scripts.join('\n')+`
 ;(async()=>{
 await pending
+assert.equal(readings.length,53)
+assert.equal(new Set(readings.map(r=>r[2])).size,53)
+for(const [i,passage] of readings.entries()){
+ read(i)
+ assert.ok(modal.innerHTML.includes(passage[2]))
+}
 data=blank(); today='2026-12-31';year=2026
 data.days[today]={note:'test',drink:0}
 assert.equal(clearDays(year).length,1)
 mark(today,null);assert.equal(data.days[today].note,'test')
 assert.equal(clearDays(year).length,0)
-tendDay=today;saveSession(-1,2,10);foodLog(1)
+data.days[today].keep=true
+data.days[today].responses={0:'practice response'}
+data.saved=[77,365]
+legacyPage(77)
+assert.ok(modal.innerHTML.includes(legacyReadings[77%53][1]))
+assert.ok(modal.innerHTML.includes(legacyPractices[77%7][1]))
+assert.equal(recentNote()[1].note,'test')
+tendDay=today;saveSession(-1,2,10);foodLog(today,1)
 today='2027-01-01';year=2027;go(2)
-assert.match(tend(),/0 sessions/);assert.match(invitations(),/May self/)
-selectCare('2027-01-02');assert.equal(tendDay,today)
-saveSession(-1,1,20);saveSession(-1,2,15);foodLog(0)
+assert.equal(recentNote(),undefined)
+assert.equal(earlierResponse(0,today),'')
+assert.ok(!weekStrip().includes('2026-12-31'))
+assert.equal(weeklySessions(today),0)
+data.why='';data.plan=''
+assert.ok(ideas().some(x=>x.id==='may'))
+// Dismissing moves through every idea once, then settles on the reading.
+for(let i=ideas().length;i>0;i--){
+ assert.match(suggestion(),/Not now/)
+ notNow(ideas().find(x=>!data.later?.ids?.includes(x.id)||data.later.day!==today).id)
+}
+assert.match(suggestion(),/Daily reading/)
+delete data.later
+foodLog('2027-01-02',0);habit('movement','2027-01-02',false)
+assert.equal(data.care['2027-01-02'],undefined);assert.equal(tendDay,'2026-12-31')
+habit('movement',today,false);assert.equal(tendDay,today)
+saveSession(-1,1,20);saveSession(-1,2,15)
+foodLog(today,0);foodLog(today,null);assert.equal(careStats('2027-01').rate,'—');foodLog(today,0)
 careRecord().weight=180
 const jan=careStats('2027-01')
 assert.deepEqual([jan.active,jan.count,jan.minutes,jan.rate,jan.avg],[1,2,35,'100%',180])
 assert.equal(clearDays(2027).length,0)
 mark(today,0);assert.equal(clearDays(2027).length,1)
+$('#response').value='First response <&>'
+saveResponse(0,today)
+$('#response').value='Second response'
+saveResponse(1,today)
+bookmark(0)
+assert.deepEqual(data.saved,[77,365])
+assert.deepEqual(data.pins,[0])
+assert.equal(earlierResponse(0,today),'')
+assert.ok(earlierResponse(0,'2027-02-23').includes('First response &lt;&amp;&gt;'))
+assert.ok(dayConnections(today).includes(readings[1][0]))
+mark('2027-02-29',1);assert.equal(data.days['2027-02-29'],undefined)
+assert.equal(indexDay('2028-12-31'),365)
+console.log('Passed all reading prompts, original bookmarks, responses and practice-year boundaries')
 sealPost({words:{value:'test letter'},due:{value:'2027-05-01'}})
 assert.doesNotMatch(postBox(),/test letter/)
 data.lastVisit='2027-04-17';today='2027-05-01';visit()
-assert.match(greeting(),/Welcome back/);assert.match(invitations(),/past self/)
-openPost(0);assert.match(invitations(),/Spring retreat/)
-data.simple=true;assert.match(home(),/Return to full Today/)
+assert.match(greeting(),/Welcome back/);assert.equal(ideas()[0].id,'letter')
+assert.match(suggestion(),/past self/)
+openPost(0);assert.ok(!ideas().some(x=>x.id==='letter'));assert.ok(ideas().some(x=>x.id==='spring'))
+assert.doesNotMatch(home(),/stillLife/)
+switchShelf('Play');assert.match(practicePage(),/onclick="stillLife/)
+pause();assert.match(modal.innerHTML,/stillLife.true/)
+assert.match(home(),/Habits/)
+data.simple=true;assert.doesNotMatch(home(),/Habits|Not now/)
+settings();assert.match(modal.innerHTML,/Return to full Today/)
+for(const tab of [0,1,2,3])go(tab)
+switchJournal('Letters');switchJournal('My why');changeHistory('Year')
+function gardenCalls(count){
+ artCalls.length=0
+ scrollArt(2027,count)
+ return artCalls.slice()
+}
+const blankGarden=gardenCalls(0),firstDay=gardenCalls(1),fullGarden=gardenCalls(365)
+assert.ok(blankGarden.length<firstDay.length&&firstDay.length<fullGarden.length)
+assert.deepEqual(fullGarden.slice(0,firstDay.length),firstDay)
+assert.ok(!fullGarden.some(([method])=>method==='drawImage'))
+console.log('Passed Still Life entry points and cumulative garden rendering')
 data.reviews={'2027-01':['a','b','c']}
 await pending
 salt=encode(crypto.getRandomValues(new Uint8Array(16)));secret=await derive('synthetic password',salt)
 assert.ok(await save())
 const encrypted=raw,original=JSON.stringify(data)
-assert.ok(!raw.includes('test letter'))
+assert.ok(!raw.includes('test letter')&&!raw.includes('First response'))
 lock()
 $('#file').files=[{text:async()=>encrypted}]
 $('dialog #pw').value='synthetic password'
@@ -46,8 +112,8 @@ test.catch(e=>{console.error(e);process.exitCode=1})
 // Verify the service worker can replay all shell requests with no network.
 async function offline(){
  const scope='https://example.test/demo/',self={registration:{scope},skipWaiting(){},clients:{claim(){}}}
- const cache=new Map(),caches={open:async()=>({addAll:async urls=>urls.forEach(url=>cache.set(url,read(url.slice(scope.length)||'index.html'))),match:req=>cache.get(req.url)}),keys:async()=>[]}
- vm.runInNewContext(read('sw.js'),{URL,self,caches,fetch(){throw Error('Network request')}})
+ const cache=new Map(),caches={open:async()=>({addAll:async urls=>urls.forEach(r=>cache.set(r.url,read(r.url.slice(scope.length)||'index.html'))),match:req=>cache.get(req.url)}),keys:async()=>[]}
+ vm.runInNewContext(read('sw.js'),{URL,Request,self,caches,fetch(){throw Error('Network request')}})
  await self.oninstall({waitUntil:p=>p})
  await self.onactivate({waitUntil:p=>p})
  for(const f of ['',...fs.readdirSync(__dirname+'/..').filter(name=>/\.(js|html|webmanifest|webp|png|css)$/.test(name))]){

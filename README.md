@@ -1,34 +1,41 @@
 # Tend
 
-Cultivate what matters. A personal daily practice. No build step, database, account or third-party scripts.
+Tend is a private daily journal for drinking less. It runs in the browser with no build, account, database, analytics or third-party scripts.
 
-## GitHub Pages
+## Try this branch
 
-1. Extract the ZIP. In a new repository upload the files together at the root, with index.html at the top level. Commit to main. Only upload the supplied app files. Never commit your own entries or backups.
-2. GitHub Pages: in repository Settings → Pages, select Deploy from a branch, main, and / (root). Review visibility and commit author metadata before making any repository public. A Pages site can be public even when its repository is private. A new hosting address has separate browser storage; use an encrypted backup to migrate existing entries.
-3. In iPhone Safari, use Share → Add to Home Screen. Open the new icon before starting your journal. Load once online to prepare offline access. Some browsers isolate installed app storage from regular tabs.
-4. In the gear menu, set a long unique passphrase before recording anything personal. Keep it somewhere safe. Download an encrypted backup regularly and before changing devices or URLs. To recover, use Restore a backup and its original passphrase. Restore replaces the entire current journal. Use one tab at a time.
+For a quick desktop preview, extract the entire branch ZIP and open `index.html` in a browser. Use sample entries. Local file viewers can restrict scripts, storage and image downloads. For the full experience, run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and visit [localhost](http://127.0.0.1:8000/). This uses separate browser storage from your regular installation.
 
-## Privacy and reliability
+1. In **Today**, make a check-in and log any habits you track: exercise sessions, food, or weight in pounds. Below them is one suggestion that fits the moment, such as a morning intention, a letter that is due or the daily reading. **Not now** moves on for the day. To change a recent day, tap its date. A day without a check-in stays blank.
+2. Write down something that helped. Choose **Keep this note close** if you want your most recent selected note this year on Today and in **Craving help**. Your personal plan, today's intention and letters are available there when unlocked. Recording a passed urge is separate from logging the day.
+3. In **Journal**, tap **Write** to start any kind of entry. Your writing is gathered by month, with a monthly review for each. **Letters** holds words for a hard moment and sealed letters for a future date, which become available in the app on or after that date. No email or notification is sent. **My why** holds your reason and first step.
+4. In **Garden**, see your painting, calendar and habit trends. Tap a date to view or edit it. Switch to **Year** for patterns, weekend counts and a savings estimate. Only days logged without alcohol add to that year’s painting. Correcting an entry redraws the painting.
+   Habits are optional. **Customize** in Garden or Settings hides a tracker without deleting its history. Weight averages in monthly reviews are opt-in. Weeks start Monday.
+5. In **Practice**, read a short passage, answer its question or sit with it. Each of the 53 readings has its own question. When you revisit a reading, you can reopen your earlier answer. **Saved** keeps bookmarks from the earlier edition with their original text and exercise. **Sit** includes timed practices and the spring retreat. **Play** opens Still Life. Keep the screen awake for the closing bell.
 
-A public repository and a public Pages site expose the application source and artwork, not the contents of an individual's browser journal. Avoid inspecting the artwork-generation code if you want to preserve the surprise. Never put private information, credentials, personal entries or backups in source files, commit messages, issues or pull requests. Hosting providers receive ordinary web requests. External support links leave the app. App entries stay in localStorage. Without a passphrase they are plain text. With one they are encrypted using AES-GCM and a PBKDF2-SHA256 derived key. A passphrase cannot protect against compromised site code, other scripts on the same origin while unlocked, or someone using an unlocked device. Prefer a dedicated origin. GitHub Pages projects at different paths on one hostname share an origin. Locking when hidden can discard unsaved edits. Browser storage may be evicted. There is no password recovery.
+The settings menu includes a simplified Today view. Before January 1, 2027, the calendar is for practice. The app uses the local device date and keeps prior years available in Garden. Your words, letters and bookmarks carry over. The app records days with and without alcohol, without drink quantities.
 
-Practice entries before 2027 stay separate. Each January 1 opens an empty year by device date, keeping intentions and bookmarks. Tap Log a past day on Today to choose a date. Use Year to review or edit entries across years. The app stores binary days, not quantities. All years are included in encrypted backups.
+## Using an existing installation
 
-On updates, bump the cache version in sw.js. For development serve over localhost. No dependencies. Use the standalone HTML for preview only. Its storage is separate and some file viewers disable JavaScript.
+Back up the journal before updating. Keep the same address, installation and browser. Update all application files together. Reopen online after the new offline cache has installed. If the old navigation is visible, reload after installation. Do not clear website data. This branch uses the same browser key and encrypted backup format. The previous version will not display newer reading responses or bookmarks.
 
-This is a reflection aid.
+## Privacy and backups
 
-## Garden edition
+Entries stay in localStorage. Without a passphrase they are plain text. In Settings, set a long unique passphrase before entering anything personal. Keep the passphrase safe. There is no password recovery. Download encrypted backups regularly. Restoring a backup replaces the current journal, including all years, and uses the original passphrase.
 
-Today opens the garden, daily practices and check-in. Add context after logging, or use Log a past day. The painting grows from your alcohol-free dates, including backdated entries. Correcting an entry redraws it. Each year has its own painting. Select Year to view older paintings, patterns and optional cost estimates. Weekends count when both days are logged alcohol-free in that year.
+Encryption uses AES-GCM and a PBKDF2-SHA256 derived key. It cannot protect against compromised site code, other scripts on the same origin while unlocked or someone using an unlocked device. Prefer a dedicated origin. GitHub Pages projects on one hostname share an origin. Use one tab at a time. Locking when hidden can discard unsaved edits. Browser storage can be evicted. An installed app may use separate storage from a browser tab.
 
-Write letters under My why. Saved letters are available from the craving button when unlocked. You can explicitly record a passed urge there, separately from your daily check-in. Keep the app open for timed practices. The four ambient soundscapes are synthesized. Use Today to review past reflections, including Sunday entries. The Treasury provides original practices, historical summaries and free renderings with references. No photo uploads or external audio requests.
+A public repository exposes the app source and artwork. Never commit journal entries, backups, personal screenshots or credentials. Hosting providers receive ordinary web requests, and external reading links open their source sites.
 
-If upgrading an existing installation, replace all application files together. Reload after the updated service worker is installed. Keep existing site data and the same hosting address.
+## Hosting and development
 
-## Development history
+For GitHub Pages, serve the repository root with `index.html` at the top level. Check visibility and review the code before publishing. In iPhone Safari, use Share → Add to Home Screen. Open the new icon online before starting a journal. Use a local server or HTTPS to test offline caching. When changing the shell, update the file list and bump the cache version in `sw.js`.
 
-- 2026-12-14: Renamed Stillwater to Tend in the portable source snapshot. Retained the existing storage key, backup format, artwork and behavior; incremented the offline cache version to 6. JavaScript syntax and archive integrity checked. Live deployment and physical iPhone behavior not tested or changed.
+Run `node tests/regression.cjs` with Node 20 or later. For optional browser tests, install Python Playwright and its Chromium or WebKit browser. Run `python3 tests/mobile.py` or `BROWSER=webkit python3 tests/mobile.py`. Set `BROWSER_PATH` if using a custom executable. These tests use a temporary local server and synthetic data. They never need an actual journal.
+## December 19, 2026 · Still Life
 
-- 2026-12-14: Neutralized default motivation and morning reflection wording for public distribution; documented Pages visibility, browser storage migration, and source privacy; added ignore rules for common personal export and credential files; bumped offline cache to 7. Existing storage key, saved entries, backup format and artwork unchanged. Deployment and device testing not performed.
+Built on redesign/daily-practice at 6fe88d9. Launch from Practice → Play or Craving help. Drag to rotate or tilt the miniature. Tap the glint or the large button to inspect a mechanism. Use the map to move between five places or replay a completed puzzle in the current location. The eye hides the controls. Sound is optional and starts off each time.
+
+All 15 puzzles are handcrafted. The game runs locally using two canvases for geometry and effects, with no external libraries, audio files or network calls. Game progress and unfinished moves are saved unencrypted under tend.still-life.v1 on this origin. They contain no journal data and are separate from Tend backups. Play in one tab at a time. An interrupted replay leaves the original completion intact.
+
+Run node tests/still-life.cjs for all solutions, miniature rendering and controller tests. The test file contains spoilers for the puzzles. Both this suite and node tests/regression.cjs passed, including simulated offline reload. Browser QA on the private shell covered the game, navigation, solving, reload, hints and 320 and 390 pixel frames. Physical iPhone playback and airplane mode remain unverified.

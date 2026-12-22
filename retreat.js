@@ -39,18 +39,28 @@ show(title,'<section class="sanctum">'+body+'</section><label class="sound">Soun
 modal.className='retreat'
 }
 function pause(){
-if(!sessionActive){sessionActive=true;ring()}
-const notes=letterList(true)
-immerse('Here with you','<h2>Just sit here for a moment.</h2><p>You can leave the rest of the year alone. Take one easy breath.</p><blockquote>'+esc(data.why)+'</blockquote>'+
-(notes?'<details><summary>Read a letter from my morning self</summary>'+notes+'</details>':'')+
-row('Three breaths · 30 seconds','sit(30)')+row('Ride the wave · 90 seconds','sit(90)')+row('RAIN · 5 minutes','sit(300,"rain")'.replace('"rain"',"'rain'"))+
-row('Remember why · 1 minute','sit(60,\'why\')')+
-'<form class="row" onsubmit="event.preventDefault();sit(Number(this.elements.mins.value)*60)"><label>Quiet sitting <input name="mins" aria-label="Minutes" type="number" min="1" max="120" value="5" required> min</label><button class="outline">Begin</button></form>'+
-row('Delay the decision · 15 minutes',"sit(900,'delay')")+row('Check in with the urge','after()'))
+ sessionActive=true
+ const notes=locked?'':letterList(true)
+ const starred=locked?null:recentNote()
+ const reason=!locked&&hasWhy()?data.why:''
+ const morning=locked?'':morningLine(today)
+ const words=[[morning,'This morning'],[starred?.[1].note,'A note I kept'],[reason,'My reason']].filter(([word])=>word).map(([word,label])=>'<details><summary>'+label+'</summary><blockquote class="preserve">'+esc(word)+'</blockquote></details>').join('')
+ immerse('Craving help',`<h2>Take a minute.</h2>
+ ${!locked&&hasPlan()?'<div class="prompt"><small>My first step</small><p class="preserve">'+esc(data.plan)+'</p></div>':'<p>Put both feet on the floor. Take a breath. You can decide what to do next in a minute.</p>'}
+ ${btn(icon('lotus')+' Three breaths · 30 sec', "sit(30,'breaths')",'primary')}
+ ${row('Still Life · Puzzle game','stillLife(true)')}
+ ${row('Ride the urge · 90 seconds','sit(90)')}
+ ${row('Check in with the urge','after()')}
+ ${words}${notes?'<details><summary>Letters to myself</summary>'+notes+'</details>':''}
+ <details><summary>More ways to pause</summary>
+ ${row('RAIN · 5 minutes',"sit(300,'rain')")}
+ ${reason||hasPlan()?row('Remember why · 1 minute',"sit(60,'why')"):''}
+ ${row('Delay the decision · 15 minutes',"sit(900,'delay')")}
+ <form class="row" onsubmit="event.preventDefault();sit(Number(this.elements.mins.value)*60,'silent')"><label>Quiet sitting <input name="mins" aria-label="Minutes" type="number" min="1" max="120" value="5" required> min</label><button class="outline">Begin</button></form></details>`)
 }
 const rainSteps=[['Recognize','Name what’s here. “I’m noticing an urge.” What feeling comes with it?'],['Allow','Let the feeling be here for a breath. You can allow it without acting on it.'],['Investigate','Where is it strongest? What would help you right now? Food, rest, a little company?'],['Nurture','Offer yourself the words you would give a friend. “This is hard. I’m here with you.”']]
 function after(){
-immerse('Check in with yourself','<h2>How is the urge now?</h2><p>It’s okay if it’s still here. Choose one small next step.</p><blockquote>'+esc(data.plan)+'</blockquote>'+
+immerse('Check in with yourself','<h2>How is the urge now?</h2>'+(!locked&&hasPlan()?'<blockquote>'+esc(data.plan)+'</blockquote>':'')+
 (locked?'':row('It passed without a drink · Log it','passed()'))+row('Stay a little longer','pause()')+row('Return without logging','modal.close()'))
 }
 function passed(){
@@ -59,11 +69,12 @@ const d=data.days[today]??={};d.passed=(d.passed||0)+1
 commit()
 }
 function sit(seconds,kind=seconds===90?'wave':'silent',onFinish){
+const fromHelp=sessionActive||kind==='wave'
 if(!sessionActive)ring()
 sessionActive=true
 let name={wave:'Ride the wave',silent:'Quiet sitting',delay:'Delay the decision',why:'Remember why',rain:'RAIN'}[kind]
 if(seconds===30)name='Three breaths'
-immerse(name,'<div class="center"><div class="orb"></div><h2 id="time"></h2><h3 id="step"></h3><p id="cue"></p><p class="sub">'+(kind==='rain'?'Based on Tara Brach’s RAIN. ':'')+'Keep this screen awake for the closing bell.</p>'+btn('Finish early',onFinish?'':'after()','outline')+btn('Choose another practice','pause()','link')+'</div>')
+immerse(name,'<div class="center"><div class="orb"></div><h2 id="time"></h2><h3 id="step"></h3><p id="cue"></p><p class="sub">'+(kind==='rain'?'Based on Tara Brach’s RAIN. ':'')+'Keep this screen awake for the closing bell.</p>'+btn('Finish early',onFinish?'':fromHelp?'after()':'modal.close()','outline')+(fromHelp&&!onFinish?btn('Choose another practice','pause()','link'):'')+'</div>')
 if(onFinish)modal.querySelector('.outline').onclick=onFinish
 const end=Date.now()+seconds*1000
 function tick(){
@@ -75,7 +86,8 @@ if(left<=0){
  }
  ring()
  if(onFinish)onFinish()
- else if(kind==='silent'){finishSession();show('Quiet sitting','<h2>A moment of stillness.</h2>'+btn('Done','modal.close()','primary')+row('Check in with an urge','after()'))}
+ else if(fromHelp)after()
+ else if(kind==='silent'){finishSession();show('Quiet sitting','<h2>'+durationText(seconds)+' complete</h2>'+btn('Done','modal.close()','primary'))}
  else after()
  return
 }
@@ -86,8 +98,8 @@ if(seconds===30){step='Breath '+(1+Math.floor(elapsed/10));cue=elapsed%10<4?'Bre
 if(onFinish)cue=$('#cue').textContent||cue
 if(kind==='wave')cue=['Feel the support beneath your feet.','Notice the urge in your body. Is there warmth, pressure or movement?','Watch for small changes. Let the wave move at its own pace.','Open your attention to the whole room. Choose one kind next step.'][Math.floor(elapsed/23)]
 if(kind==='rain')[step,cue]=rainSteps[Math.floor(elapsed/75)]
-if(kind==='why')cue=elapsed<30?data.why:data.plan
-if(kind==='delay')cue=elapsed<300?'Put a little distance between you and the drink. Pour a glass of water.':elapsed<600?'Step outside or change rooms. What can you see, hear and feel?':data.plan
+if(kind==='why')cue=elapsed<30&&hasWhy()?data.why:hasPlan()?data.plan:data.why
+if(kind==='delay')cue=elapsed<300?'Put a little distance between you and the drink. Pour a glass of water.':elapsed<600?'Step outside or change rooms. What can you see, hear and feel?':hasPlan()?data.plan:'How does the urge feel now?'
 $('#step').textContent=step;$('#cue').textContent=cue
 }
 tick();timer=setInterval(tick,250)
