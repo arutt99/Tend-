@@ -26,6 +26,7 @@ function dayConnections(k){
  for(const [i,words] of Object.entries(d.responses||{})){
   if(words&&reflection(i))extra.push(row('On “'+reflection(i)[0]+'”',`respond(${idText(i)},'${k}')`))
  }
+ extra.push(...steadyLines(k))
  return extra.length?'<div class="connections">'+extra.join('')+'</div>':''
 }
 function mark(k,v){
@@ -69,7 +70,7 @@ function ideas(){
  if(review&&!data.reviews?.[review]&&hasMonth(review)&&!(review<'2027'&&today>='2027'))add('review','Journal','Look back on '+monthTitle(review),'See how the month went and keep what helped.','Review month',`lookBack('${review}')`)
  if(m.endsWith('-01')&&!data.post?.some(l=>l.sent.startsWith(year+'-')))add('may','envelope','Write to your May self','Leave yourself a few words for when the year is no longer new.','Write letter','composePost()')
  if((m.endsWith('-05')||m.endsWith('-04')&&day>=24)&&!springDays.every((_,i)=>data.spring?.[year]?.[i]))add('spring','lotus','Seven days of returning','A spring retreat, about five minutes a day.','See the days','retreatMenu()')
- if(!hasWhy())add('why','My why','What would you like to have more time for?','Your reason will be here, and in Craving help, when you need it.','Write your reason','editWhy()')
+ if(!hasWhy())add('why','My why','What would you like to have more time for?','Your reason will be here, and in Steady me, when you need it.','Write your reason','editWhy()')
  return list
 }
 function suggestion(){
@@ -99,7 +100,7 @@ function note(k){
  show(pretty(k)+', '+k.slice(0,4),`<h2>A note for the day</h2>${morningLine(k)?'<p class="sub">Morning intention</p><blockquote class="preserve">'+esc(morningLine(k))+'</blockquote>':''}
  <label>${q}<textarea id="note" maxlength="3000" rows="5">${esc(d.note||'')}</textarea></label>
  <label class="toggle"><input type="checkbox" id="keep" ${d.keep?'checked':''}>Keep this note close</label>
- <p class="sub">When you select this, the latest note you’ve kept this year appears on Today and in Craving help.</p>`+btn('Save note',`saveNote('${k}')`,'primary'))
+ <p class="sub">When you select this, the latest note you’ve kept this year appears on Today and in Steady me.</p>`+btn('Save note',`saveNote('${k}')`,'primary'))
 }
 function saveNote(k){
  if(!editable(k)||locked)return
@@ -118,7 +119,7 @@ function whyPanel(){
  return `<article class="memory"><small>${icon('My why')}My reason</small>${words}${plan}${btn(icon('edit')+(hasWhy()||hasPlan()?'Edit my words':'Write my reason'),'editWhy()','outline')}</article>`
 }
 function editWhy(){
- show('My why',`<h2>In my own words</h2><label>What do I want to remember?<textarea maxlength="320" id="why" placeholder="I want my Saturday mornings back.">${esc(hasWhy()?data.why:'')}</textarea></label><label>When I want a drink, what will I do first?<textarea id="plan" maxlength="500" placeholder="I’ll walk around the block before I decide.">${esc(hasPlan()?data.plan:'')}</textarea></label>${btn('Save my words','saveWhy()','primary')}<p class="sub">Your reason appears on Today unless you’ve chosen to keep a note close. Both appear in Craving help.</p>`)
+ show('My why',`<h2>In my own words</h2><label>What do I want to remember?<textarea maxlength="320" id="why" placeholder="I want my Saturday mornings back.">${esc(hasWhy()?data.why:'')}</textarea></label><label>When I want a drink, what will I do first?<textarea id="plan" maxlength="500" placeholder="I’ll walk around the block before I decide.">${esc(hasPlan()?data.plan:'')}</textarea></label>${btn('Save my words','saveWhy()','primary')}<p class="sub">Your reason appears on Today unless you’ve chosen to keep a note close. Both appear in Steady me.</p>`)
 }
 function saveWhy(){
  data.why=$('#why').value.trim()

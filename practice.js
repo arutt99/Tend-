@@ -92,7 +92,7 @@ function practicePage(){
   contents=`<button class="place" onclick="stillLife()"><img src="tea-house.webp" alt="" width="780" height="780"><span><span class="placeTitle">Still Life</span><span class="sub">Five quiet places, with small puzzles to solve in each.</span><span class="placeGo">Visit ${icon('arrow')}</span></span></button>`
  }else if(shelf==='Sit'){
   contents=`<article><small>${icon('bell')}Quiet sitting</small><h3>How long do you have?</h3>${[1,5,10,20].map(n=>row(amount(n,'minute'),`sit(${n*60})`)).join('')}<p class="sub">Completed time appears in your journal. Keep Tend open to hear the closing bell.</p>${btn(icon('bell')+' Ring the bell','ring()','link')}</article>
-   <article><small>Guided practices</small>${row('RAIN · Four steps','rain(0)')+row('Ride the urge · 90 seconds','sit(90)')+row('Seven days of returning','retreatMenu()')}</article>${seasonalCard()}`
+   <article><small>Guided practices</small>${row('For anxiety',"helpWith('anxious')")+row('RAIN · Four steps','rain(0)')+row('Ride the urge · 90 seconds','sit(90)')+row('Seven days of returning','retreatMenu()')}</article>${seasonalCard()}`
  }else{
   contents=reading(indexDay())+shelves()+
    `<details class="panel"><summary>A week with craving</summary><p class="sub">Seven of the longer readings, one for each day. Start whenever you like, and pick up where you left off if you miss one.</p>${cravingWeek.map((n,i)=>row(`<span><span class="sub">Day ${i+1}</span><br>${teachings[n][0]}</span>`,`teaching(${n})`)).join('')}</details>

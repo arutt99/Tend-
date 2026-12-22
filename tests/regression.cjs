@@ -121,7 +121,8 @@ assert.match(suggestion(),/past self/)
 openPost(0);assert.ok(!ideas().some(x=>x.id==='letter'));assert.ok(ideas().some(x=>x.id==='spring'))
 assert.doesNotMatch(home(),/stillLife/)
 switchShelf('Play');assert.match(practicePage(),/onclick="stillLife/)
-pause();assert.match(modal.innerHTML,/stillLife.true/)
+pause();assert.match(modal.innerHTML,/What’s here right now/)
+for(const kind of ['anxious','drink','both']){helpWith(kind);assert.match(modal.innerHTML,/stillLife.true/)}
 assert.match(home(),/Habits/)
 data.simple=true;assert.doesNotMatch(home(),/Habits|Not now/)
 settings();assert.match(modal.innerHTML,/Return to full Today/)
@@ -137,6 +138,28 @@ assert.ok(blankGarden.length<firstDay.length&&firstDay.length<fullGarden.length)
 assert.deepEqual(fullGarden.slice(0,firstDay.length),firstDay)
 assert.ok(!fullGarden.some(([method])=>method==='drawImage'))
 console.log('Passed Still Life entry points and cumulative garden rendering')
+// Every timed cue has text for its whole length.
+for(const [kind,seconds] of [['exhale',120],['release',120],['walk',300],['rain',300]])for(const mode of ['anxious','drink']){
+ aid={kind:mode}
+ for(let t=0;t<seconds;t++)assert.ok(calmCues[kind](t).every(Boolean),kind+t)
+}
+const alcohol=JSON.stringify(data.days),painted=clearDays(year).length
+pause();helpWith('anxious');finishHelp('exhale')
+assert.doesNotMatch(modal.innerHTML,/rateAfter/);rateAfter(3);assert.equal(data.steady,undefined)
+function rateOnce(kind,before,after){pause();helpWith('anxious');aid.before=before;finishHelp(kind);rateAfter(after)}
+rateOnce('exhale',7,5);rateAfter(4)
+assert.equal(JSON.stringify(data.steady[today]),'[{"kind":"exhale","before":7,"after":4}]')
+tryAnother();assert.equal(aid.before,4)
+finishHelp('walk');rateAfter(4);assert.equal(data.steady[today].length,2)
+assert.match(modal.innerHTML,/hasn’t eased yet/)
+rateOnce('exhale',6,3);assert.equal(easedBy('exhale'),'')
+rateOnce('exhale',5,5);assert.equal(easedBy('exhale'),'Eased by 2 on average');assert.equal(easedBy('walk'),'')
+assert.equal(JSON.stringify(data.days),alcohol);assert.equal(clearDays(year).length,painted)
+assert.match(steadyCard('2027'),/3 times/);assert.equal(steadyCard('2026'),'')
+assert.match(dayConnections(today),/Anxiety 7 → 4/)
+for(let i=0;i<3;i++)removeSteady(today,1)
+assert.equal(data.steady[today].length,1)
+console.log('Passed anxiety practices, optional ratings, corrections and garden isolation')
 data.reviews={'2027-01':['a','b','c']}
 await pending
 salt=encode(crypto.getRandomValues(new Uint8Array(16)));secret=await derive('synthetic password',salt)
@@ -144,6 +167,7 @@ assert.ok(await save())
 const encrypted=raw,original=JSON.stringify(data)
 assert.ok(!raw.includes('test letter')&&!raw.includes('First response'))
 lock()
+helpWith('anxious');assert.doesNotMatch(modal.innerHTML,/rateBefore|Eased by/)
 $('#file').files=[{text:async()=>encrypted}]
 $('dialog #pw').value='synthetic password'
 await unlock(true)

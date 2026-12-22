@@ -13,7 +13,7 @@ if(!editable(k)||locked)return
 const vals=data.days[k]?.[type]||[]
 show(pretty(k)+' · '+k.slice(0,4),'<h2>'+titles[type]+'</h2>'+
 (type==='again'?'<p>Answer as much or as little as you like.</p>':'')+
-(type==='morning'&&k===today?'<p>Your intention will be on Today and in Craving help for the rest of this day.</p>':'')+
+(type==='morning'&&k===today?'<p>Your intention will be on Today and in Steady me for the rest of this day.</p>':'')+
 (type==='evening'&&morningLine(k)?'<small>Morning intention</small><blockquote class="preserve">'+esc(morningLine(k))+'</blockquote>':'')+
 (type==='weekly'?weekReview(k):'')+
 questions[type].map((q,i)=>'<label>'+q+'<textarea maxlength="2400" id="answer'+i+'">'+esc(vals[i]||'')+'</textarea></label>').join('')+
@@ -80,14 +80,14 @@ return letters.map((title,i)=>readOnly&&!data.letters?.[i]?'':row(title+(readOnl
 }
 function letter(i,readOnly){
 const value=esc(data.letters?.[i]||'')
-if(readOnly){immerse('A letter to myself','<h2>'+letters[i]+'</h2><blockquote class="preserve">'+value+'</blockquote>'+btn('Back to Craving help','pause()','outline'));return}
+if(readOnly){immerse('A letter to myself','<h2>'+letters[i]+'</h2><blockquote class="preserve">'+value+'</blockquote>'+btn('Back to Steady me','backHelp()','outline'));return}
 show('For a hard moment','<h2>'+letters[i]+'</h2><label>What would you like to hear in this moment?<textarea rows="8" maxlength="5000" id="letter" placeholder="Tomorrow morning, I want to wake up and…">'+value+'</textarea></label>'+btn('Save letter','storeLetter('+i+')','primary'))
 }
 function storeLetter(i){
 (data.letters??={})[i]=$('#letter').value.trim();commit()
 }
 function letterCard(){
-return '<article><small>'+icon('edit')+'For a hard moment</small><p>Write a letter for a particular situation. You can read it in Craving help.</p><details><summary>Letters for cravings</summary>'+letterList()+'</details></article>'
+return '<article><small>'+icon('edit')+'For a hard moment</small><p>Write a letter for a particular situation. You can read it in Steady me when you want a drink.</p><details><summary>Letters for cravings</summary>'+letterList()+'</details></article>'
 }
 function stats(y){
 const keys=daysFor(y),clear=clearDays(y),n=clear.length,passed=Object.keys(data.days).filter(k=>k.startsWith(y+'-')).reduce((a,k)=>a+(+data.days[k].passed||0),0)

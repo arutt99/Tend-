@@ -51,7 +51,7 @@ function render(){
  if(locked)return
  homeHour=new Date().getHours();document.body.dataset.season=seasonIndex();document.body.className=page?'':'home'
  const nav=tabs.map((t,i)=>`<button onclick="go(${i})" ${page===i?'aria-current="page" class="active"':''}>${icon(t)}${t}</button>`).join('')
- $('header').innerHTML=btn(enso+'Tend','go(0)','brand','Tend home')+'<nav aria-label="Main">'+nav+'</nav><div class="actions">'+btn(icon('lotus')+' Craving help','pause()','help')+btn(icon('settings'),'settings()','','Settings')+'</div>'
+ $('header').innerHTML=btn(enso+'Tend','go(0)','brand','Tend home')+'<nav aria-label="Main">'+nav+'</nav><div class="actions">'+btn(icon('lotus')+' Steady me','pause()','help')+btn(icon('settings'),'settings()','','Settings')+'</div>'
  main.innerHTML=[home,journalPage,gardenPage,practicePage][page]()+`<footer>${year<2027?'Practice mode · A fresh calendar starts January 1, 2027':''}</footer>`
  if(!page)paintHome()
  if(page===2)paintPreview()
@@ -128,7 +128,7 @@ let locked=false,paintReady=true
 window.addEventListener("pagehide",()=>{if(secret)lock()})
 function lock(){
 locked=true;paintKey='';previewKey='';previewArt=null;finishSession();clearTimeout(toastTimer);$('[role=status]').textContent='';$('#art').replaceChildren?.();document.body.className='';modal.close();modal.innerHTML='';data=blank();secret=null;$('header').innerHTML=''
-main.innerHTML='<section class="page"><article><h2>Tend</h2><form onsubmit="event.preventDefault();unlock(false)"><input id="pw" type="password" autocomplete="current-password" aria-label="Passphrase" placeholder="Passphrase"><button class="primary">Unlock</button></form>'+row('Craving help','pause()')+row('Restore a backup','restore()')+'</article></section>'
+main.innerHTML='<section class="page"><article><h2>Tend</h2><form onsubmit="event.preventDefault();unlock(false)"><input id="pw" type="password" autocomplete="current-password" aria-label="Passphrase" placeholder="Passphrase"><button class="primary">Unlock</button></form>'+row('Steady me','pause()')+row('Restore a backup','restore()')+'</article></section>'
 }
 async function unlock(importing){
 try{
@@ -164,11 +164,11 @@ function stillLife(fromPause=false){
 window.addEventListener('message',event=>{
  const frame=modal.querySelector?.('iframe')
  if(!frame||!modal.open||event.source!==frame.contentWindow||event.origin!==location.origin||event.data!=='still-life:exit')return
- if(modal.dataset.fromPause==='yes'&&!locked)pause()
+ if(modal.dataset.fromPause==='yes'&&!locked)calming()?finishHelp('puzzle'):backHelp()
  else modal.close()
 })
 modal.onclose=()=>{
  if(modal.open)return
  if(modal.className==='miniature'){modal.innerHTML='';modal.className=''}
- finishSession()
+ finishSession();aid={}
 }

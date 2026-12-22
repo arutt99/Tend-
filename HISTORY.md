@@ -1,5 +1,11 @@
 # Tend development history
 
+## December 22, 2026 · Steady me
+
+Craving help is now Steady me. It opens by asking whether you feel anxious, want a drink or both. The craving screen is unchanged behind **I want a drink**. Anxiety has six practices: a longer breath out, tightening and letting go, walking, noticing your surroundings, Still Life and a version of RAIN. An optional 0–10 rating before and after shows which ones ease it.
+
+Ratings are saved in an optional `steady` field, by date, as the practice ID and two numbers. Earlier versions ignore it. The storage key and backup format are unchanged. Offline cache is now 18.
+
 ## December 22, 2026 · Library readings
 
 Replaced the 53 daily reflections with 90 new ones and added 47 longer readings, each with a practice and a question. Seven of them form A week with craving. Both draw on Charlotte Joko Beck, Ezra Bayda, Diane Eshin Rizzetto, Barry Magid, Guo Gu, Pema Chödrön, Toni Packer, Shunryu Suzuki, Henry Shukman, Dōgen and early discourses translated by Bhikkhu Sujato. Modern books are summarized, with short credited quotations. Quotations were checked by script against the source texts. The passage attributed to Bodhidharma is a free rendering, compared with the text on Chinese Wikisource. Books and extracted text stay out of the repository.
