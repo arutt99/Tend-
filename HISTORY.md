@@ -1,5 +1,27 @@
 # Tend development history
 
+## December 22, 2026 · Teachings
+
+Added 27 passages with practices to the subject shelves in Practice and 10 verses from the Müller Dhammapada. Early Buddhist entries were checked against SuttaCentral, Zen entries against Chinese Wikisource, and verses against Project Gutenberg. The two Bashō poems were checked only through search results. Offline cache is now 15. Daily reflections and bookmarks are unchanged.
+
+## December 22, 2026 · Four tabs
+
+Reorganized the app so each feature has one home: Today, Journal, Garden and Practice. Habits are logged on Today or a date's sheet and summarized in Garden. Journal gathers all writing, letters and My why behind one Write menu. Today offers a single suggestion at a time. Still Life moved from Today to Practice → Play and remains in Craving help. The bell moved to Practice → Sit.
+
+The storage key, journal format and encrypted backups are unchanged, apart from an optional `later` field that remembers suggestions dismissed today. Offline cache is now 14.
+
+## December 19, 2026 · Still Life and garden
+
+Added Play Still Life directly below the Today check-in, including in simplified Today, and labeled the Practice launcher. My garden starts on textured paper and shows the marks earned through alcohol-free check-ins in the selected year. The Today lake retains its existing day and night appearance. Updated the offline cache to 13. The app reads existing journal and puzzle progress from the same storage keys.
+
+Verified the Today launcher, garden stages, and offline behavior with synthetic data.
+
+## Daily practice redesign
+
+Reworked Today around one check-in, a seven-day calendar and notes chosen by the writer. Journal connects the selected date with optional Habits, writing and practice. Practice groups readings, timers and saved items. My why supplies personal words and letters to Craving help. The new readings have individual questions and dated responses.
+
+Offline cache 10 keeps the existing journal key, encrypted backup format and earlier bookmarks. The mobile test covers five viewport widths, same-date navigation, locked help and offline reload. A real iPhone installation still needs device verification.
+
 ## December 14, 2026
 
 Added optional exercise, weight and meat-day tracking, monthly reviews, sealed letters, Just Today, a welcome after two weeks away, seasonal prompts and a seven-day retreat. The app uses the existing local record and encrypted backups. Only alcohol check-ins affect the garden.
@@ -7,7 +29,3 @@ Added optional exercise, weight and meat-day tracking, monthly reviews, sealed l
 Tracking uses local dates, Monday weeks and pounds. Weight remains outside monthly reviews unless enabled. Letters become available in the app on their delivery date.
 
 Run `node tests/regression.cjs` with Node 20 or later. Tests use synthetic records and a simulated offline cache. Physical iPhone behavior and offline launch still need device verification.
-
-## December 22, 2026
-
-Added 27 passages with practices to the Treasury shelves and 10 verses from the Müller Dhammapada. Early Buddhist entries were checked against SuttaCentral, Zen entries against Chinese Wikisource, and verses against Project Gutenberg. The offline cache version is now 10. Daily reflections and bookmarks are unchanged.

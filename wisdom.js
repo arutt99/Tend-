@@ -64,15 +64,18 @@ const wisdom=[
 ]
 let topic=-1
 function shelves(){
-return '<article id="shelves"><small>From the traditions</small><h3>What’s here today?</h3><div class="filters">'+['All',...topics].map((t,i)=>btn(t,'filterShelf('+(i-1)+')',topic===i-1?'selected':'')).join('')+'</div><div id="shelfList">'+matches()+'</div></article>'
+return '<article id="shelves"><small>Browse by subject</small><div class="filters">'+['Traditions',...topics].map((t,i)=>btn(t,'filterShelf('+(i-1)+')',topic===i-1?'selected':'')).join('')+'</div><div id="shelfList">'+matches()+'</div></article>'
 }
 function matches(){
 let extra=[[2,6,26,37,38],[9,23,25,39],[11,20,30,45],[13,24,32,42],[1,10,19,29,36,41,49],[3,7,12,17,43]]
-return wisdom.map(([author,t,tags],i)=>topic===-1||tags.includes(String(topic))?row('<span>'+t+'<br><span class="sub">'+author+'</span></span>','wisdomPage('+i+')'):'').join('')+(extra[topic]||[]).map(i=>row(readings[i][0]+' · Tend','read('+i+')')).join('')
+const sourceRows=wisdom.map(([author,t,tags],i)=>topic===-1||tags.includes(String(topic))?row('<span>'+t+'<br><span class="sub">'+author+'</span></span>','wisdomPage('+i+')'):'').filter(Boolean)
+const originals=(extra[topic]||[]).map(i=>row(readings[i][0]+' · Tend','read('+i+')'))
+const rows=originals.concat(sourceRows)
+return rows.slice(0,4).join('')+(rows.length>4?'<details><summary>Show '+(rows.length-4)+' more</summary>'+rows.slice(4).join('')+'</details>':'')
 }
 function filterShelf(i){topic=i;$('#shelves').outerHTML=shelves()}
 function wisdomPage(i){
 let [author,t,tags,passage,practice,ref,source]=wisdom[i]
 let url=source||sourceLinks[author]||'https://suttacentral.net/'+ref.toLowerCase()+'/en/sujato'
-show(author,'<h2>'+t+'</h2><blockquote>'+passage+'</blockquote><div class="sub">'+ref+' · '+(['Bashō','Ryōkan','Faith in Mind','Dōgen'].includes(author)?'Free rendering':'Summary')+'</div><hr><small>Tend practice</small><p>'+practice+'</p>'+btn(icon('bell')+' Sit with this · 1 minute','sit(60)','outline')+'<br>'+link('Source text or reference',url))
+show(author,'<h2>'+t+'</h2><blockquote>'+passage+'</blockquote><div class="sub">'+ref+' · '+(['Bashō','Ryōkan','Faith in Mind','Dōgen'].includes(author)?'Free rendering':'Summary')+'</div><hr><small>Tend practice</small><p>'+practice+'</p>'+btn(icon('bell')+' Sit with this · 1 minute',"sit(60,'silent',()=>{finishSession();wisdomPage("+i+")})",'outline')+'<br>'+link('Source text or reference',url))
 }

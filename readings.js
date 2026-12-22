@@ -1,5 +1,6 @@
 // Original Tend readings and exercises are dedicated to the public domain under CC0.
-const readings = [
+// Preserve the exact text and exercise of bookmarks saved before the redesign.
+const legacyReadings = [
 ["The first sip","The kettle clicks off. For a few seconds the kitchen is quiet. There is a little space here before the evening goes the way it usually goes."],
 ["A different inheritance","There are things I learned by watching. There are things my children will learn the same way. Tonight they might see me ask for help."],
 ["Weather","An urge can fill the whole sky when you look straight at it. There is also a chair beneath you, a sound outside, a little warmth in your hands."],
@@ -54,7 +55,7 @@ const readings = [
 ["Looking back","A year contains more than a number. Think of all the small conversations, clear mornings and difficult moments met with care."],
 ["A new page","The calendar turns in a single night. Everything you have learned comes with you."]
 ];
-const practices=[
+const legacyPractices=[
 ["Sit","Sit upright and easy. Let your eyes rest on one spot. Read the passage once more, then sit for five natural breaths."],
 ["Listen","Close your eyes if comfortable. Find the farthest sound, then the nearest. Listen to both together for a moment."],
 ["Walk","Take ten slow steps. Feel each foot lift and settle. At the turn, decide where you want your next steps to take you."],

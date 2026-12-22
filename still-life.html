@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142e35">
+<title>Still Life · Five quiet places</title>
+<link rel="stylesheet" href="still-life.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header>
+<button data-do="exit" aria-label="Leave Still Life"></button>
+<div class="caps">Still Life</div>
+<button data-do="audio" aria-label="Sound"></button>
+</header>
+<main>
+<section id="heading">
+<div id="chapter" class="caps"></div>
+<h1></h1>
+<div id="steps"></div>
+</section>
+<div id="view" aria-label="Diorama. Drag to turn and tilt, or use arrow keys." tabindex="0">
+<canvas id="world"></canvas><canvas id="air" aria-hidden="true"></canvas>
+<button id="pin" data-do="play"></button>
+</div>
+<section id="controls">
+<div id="tools">
+<button data-do="left" aria-label="Rotate left"></button>
+<button data-do="zoom" aria-label="Zoom"></button>
+<button data-do="right" aria-label="Rotate right"></button>
+</div>
+<div id="caption" role="status"></div>
+<div id="dock">
+<button data-do="atlas" aria-label="Places"></button>
+<button data-do="play" id="action"></button>
+<button data-do="quiet" aria-label="View without controls"></button>
+</div>
+</section>
+</main>
+<button id="return" data-do="quiet">Show controls</button>
+<div id="notice" role="status"></div>
+<dialog aria-labelledby="title"></dialog>
+<script src="miniatures.js"></script>
+<script src="mechanisms.js"></script>
+<script src="boards.js"></script>
+<script src="still-life.js"></script>
+</body>
+</html>
