@@ -15,12 +15,43 @@ const box={artCalls,Image:class {},Path2D:class {},document:{createElement:()=>c
 const test=vm.runInNewContext(scripts.join('\n')+`
 ;(async()=>{
 await pending
-assert.equal(readings.length,53)
-assert.equal(new Set(readings.map(r=>r[2])).size,53)
+assert.equal(readings.length,106)
+assert.equal(firstDaily,53)
+assert.equal(new Set(readings.map(r=>r[2])).size,106)
+assert.equal(readings[0][0],'The end of work')
+assert.equal(readings[52][0],'A date on the calendar')
 for(const [i,passage] of readings.entries()){
  read(i)
  assert.ok(modal.innerHTML.includes(passage[2]))
+ if(i<firstDaily)continue
+ assert.ok(passage[3]&&modal.innerHTML.includes(passage[3]),passage[0])
+ assert.ok(passage[4]==null||teachings[passage[4]],passage[0])
 }
+// The daily rotation reaches every new reflection and none of the retired ones.
+const shown=new Set
+for(let n=0;n<366;n++)shown.add(+reading(n).match(/read\\((\\d+)\\)/)[1])
+assert.deepEqual([...shown].sort((a,b)=>a-b),Array.from({length:53},(_,i)=>i+53))
+read(105);assert.match(modal.innerHTML,/read\\(53\\)/)
+read(20);assert.match(modal.innerHTML,/read\\(53\\)/)
+assert.equal(teachings.length,30)
+assert.equal(new Set(teachings.map(t=>t[4])).size,30)
+for(const [i,[title,tags,body,exercise,question,source]] of teachings.entries()){
+ teaching(i)
+ for(const words of [title,exercise,question,source,...body.map(p=>p.replace(/^>/,''))])assert.ok(words&&modal.innerHTML.includes(words),title)
+ assert.ok(Object.keys(tags).length&&Object.entries(tags).every(([t,why])=>topics[t]&&why),title)
+}
+assert.equal(new Set(cravingWeek).size,7)
+assert.ok(cravingWeek.every(n=>teachings[n][1][0]))
+for(let i=-1;i<topics.length;i++){
+ topic=i
+ const list=matches()
+ for(const [n,[title,why]] of teachings.entries())assert.equal(list.includes("teaching("+n+")"),i<0||!!why[i],title)
+ for(const [n,[,title,why]] of wisdom.entries()){
+  assert.equal(list.includes("wisdomPage("+n+")"),!!why[i],title)
+  if(why[i])assert.ok(list.includes(why[i]),title)
+ }
+}
+topic=-1
 data=blank(); today='2026-12-31';year=2026
 data.days[today]={note:'test',drink:0}
 assert.equal(clearDays(year).length,1)
@@ -68,6 +99,17 @@ assert.deepEqual(data.pins,[0])
 assert.equal(earlierResponse(0,today),'')
 assert.ok(earlierResponse(0,'2027-02-23').includes('First response &lt;&amp;&gt;'))
 assert.ok(dayConnections(today).includes(readings[1][0]))
+$('#response').value='A longer answer'
+saveResponse('t4',today)
+bookmark('t4')
+assert.ok(dayConnections(today).includes(teachings[4][0])&&dayConnections(today).includes("respond('t4'"))
+switchShelf('Saved')
+assert.ok(practicePage().includes("openReading('t4')")&&practicePage().includes(readings[0][0]))
+openReading('t4');assert.match(modal.innerHTML,/Edit your response/)
+respond('t4',today);assert.match(modal.innerHTML,/A longer answer/)
+saveResponse('t99',today);assert.equal(data.days[today].responses.t99,undefined)
+bookmark('t4');assert.deepEqual(data.pins,[0])
+switchShelf('Read')
 mark('2027-02-29',1);assert.equal(data.days['2027-02-29'],undefined)
 assert.equal(indexDay('2028-12-31'),365)
 console.log('Passed all reading prompts, original bookmarks, responses and practice-year boundaries')
