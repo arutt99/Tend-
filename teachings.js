@@ -2,9 +2,9 @@
 // Passages marked > are short credited quotations from the named books, and are not
 // covered by Tend's licence. Bhikkhu Sujato's sutta translations are CC0.
 // IDs are permanent for bookmarks and saved answers, so add new readings at the end.
-// Title, subjects (positions in topics), text, practice, question, source, optional link
+// Title, subjects (position in topics: why it belongs there), text, practice, question, source, optional link
 const teachings=[
-['The way out we know','0',[
+['The way out we know',{0:'Why a drink comes to mind when something hurts'},[
 'This is the discourse with the two arrows. The first arrow is pain: a sore back, a bad day, hard news. The second is what we add to it, the resisting and replaying and insisting it shouldn’t have happened.',
 'Most retellings stop there. The discourse keeps going, and the next part is about craving.',
 '>When touched by painful feeling they look forward to enjoying sensual pleasures. Why is that? Because an unlearned ordinary person doesn’t understand any escape from painful feeling apart from sensual pleasures.',
@@ -13,7 +13,7 @@ const teachings=[
 'The next time you want a drink, finish this sentence before you decide anything: “The thing that hurts right now is…” Tired, lonely, angry and bored all count. Find where you feel it and stay there for ten breaths. The wanting may still be there afterward, but you’ll know more about what it’s for.',
 'What were you feeling just before your last strong craving?',
 'The Buddha · An Arrow, Linked Discourses 36.6 · translated by Bhikkhu Sujato','https://suttacentral.net/sn36.6/en/sujato'],
-['Walking in the door','04',[
+['Walking in the door',{0:'Reaching for a drink so you can enjoy your own family',4:'The rule that says you have to be happy when you get home'},[
 'A student told the Zen teacher Diane Rizzetto that they expected to feel happy when they came home to their partner and kids. When they didn’t, they would “often reach for a beer or glass of wine” so they could loosen up and enjoy everyone more. If it helped them be there, was that so bad?',
 'Rizzetto asked, “But are you really there?” Then she asked something else.',
 '>Where is it written that you must always be relaxed and enjoy your family?',
@@ -22,7 +22,7 @@ const teachings=[
 'Before you go in, or before you open the fridge, take five minutes alone. Sit in the car or on the edge of the bed. Notice your shoulders, your jaw and whatever you’re still arguing with from the day. You don’t need to be relaxed by the end. Then go in as you are.',
 'What do you believe you’re supposed to feel when you walk in the door?',
 'Diane Eshin Rizzetto · Waking Up to What You Do, chapter 8'],
-['Two kinds of effort','06',[
+['Two kinds of effort',{0:'Four stages in working with an urge',6:'Why being hard on yourself after a bad night doesn’t help'},[
 'Ezra Bayda describes four stages in working with an addiction. See clearly what you’re doing. Try to refrain. Feel the urge itself. Then feel the pain underneath the urge. You come back to each of them many times.',
 'Each stage takes hard effort, meaning honesty and discipline. Each also takes what he calls soft effort, and he thinks the first kind fails without the second.',
 '>For the discipline to be effective, we must soften the harshness of our self-judgment.',
@@ -31,7 +31,7 @@ const teachings=[
 'Bayda suggests feeling a craving on the in-breath. Breathe in and notice where it sits: throat, chest, stomach, hands. Breathe out and leave it alone. Do this ten times. You aren’t trying to make it go away.',
 'What did you say to yourself after your last hard night? Would you say it to a friend?',
 'Ezra Bayda · Being Zen, chapter 13. Pema Chödrön · Taking the Leap, quoted in The Essential Pema'],
-['Bricks','14',[
+['Bricks',{1:'What’s under anger, and the pause before you act on it'},[
 '>I used to throw things at my husband. Bricks, even.',
 'That’s Joko Beck, a Zen teacher who says she was raised to be a good girl no matter what. She goes on to correct herself. She threw the bricks at the windows, but she wanted to throw them at him.',
 'Her point is that anger and drama are two different things. Anger is what happens in the body. Drama is what we do to get rid of it: yelling, a slammed door, a cold silence. Look under the anger, she says, and you usually find helplessness. Look under that and you find fear.',
@@ -40,7 +40,7 @@ const teachings=[
 'When you feel it rise, say silently, “This is anger,” and find it in your body before you speak. Then ask what you feel helpless about. If the brick has already left your hand, apologize today. Keep it short and leave out the explanation.',
 'What did you feel helpless about the last time you were angry at home?',
 'Charlotte Joko Beck · Ordinary Wonder, “Anger and Other Bricks”'],
-['What was handed down','4',[
+['What was handed down',{4:'A temper, a silence or a way of drinking that started before you'},[
 '>When someone on the path meets suffering, they should think: For ages I left the root and chased after branches. I drifted from life to life, stirring up resentment and doing harm without end. Today I have done no wrong, yet old harm is ripening… I accept this with an open heart and without complaint.',
 'You don’t have to believe in past lives to recognize this. Most of us have paid for something that started before us. It might be a temper, a way of going silent, or a way of drinking that was in the house before we were born. Toni Packer puts it this way: when we react without awareness, “the whole past is reacting, not just my personal past.”',
 'Accepting it doesn’t mean you deserved it. It doesn’t mean excusing anyone or staying near someone who hurts you. It means you stop spending tonight arguing that it shouldn’t have happened.',
@@ -48,7 +48,7 @@ const teachings=[
 'Pick one family pattern that showed up this week, in you or in someone else. Write one sentence for each step: what happened, what’s true about it, one thing you’ll do, and what you can now leave alone. The response can be small, such as leaving the room or giving a different answer at dinner.',
 'What did you learn at home about what to do with a bad day?',
 'Attributed to Bodhidharma · Two Entries and Four Practices · free rendering. With Guo Gu · The Essence of Chan, and Toni Packer · The Work of This Moment'],
-['Five minutes before','0',[
+['Five minutes before',{0:'Sitting with a craving for five minutes before you decide'},[
 'A wine collector put off studying the precept about a clear mind because he thought he’d have to give up his hobby. (He used to rearrange his cellar in his head while he meditated.) His teacher, Diane Rizzetto, doesn’t treat the precept as a ban, so he tried an experiment. Before he poured a glass, he sat in silence for five minutes.',
 'It sounds like nothing. When you’re holding off a habit, she writes, “it can seem like an eternity.”',
 'After two weeks he’d found that there were many ways to drink a glass of wine. Some evenings he was calm beforehand and tasted what was in the glass. On others he was tense and could hardly wait to gulp it down.',
@@ -57,7 +57,7 @@ const teachings=[
 'The next time you want a drink, set a timer for five minutes and sit down. Notice your hands, your breathing and how badly you want it to be over. When the timer goes, name the state you’re in: tense, flat, lonely, fine. Write that one word down.',
 'What’s different about the evenings when you can hardly wait?',
 'Diane Eshin Rizzetto · Waking Up to What You Do, chapter 8'],
-['The place between the bars','01',[
+['The place between the bars',{0:'The second between wanting something and grabbing it'},[
 'Diane Rizzetto once read an interview with a young trapeze artist who said the most important part of the act is called the dead spot. It comes at the end of the swing, when the bar has stopped going one way and hasn’t started back. That’s where the trick begins.',
 'Rizzetto adds a twist of her own. She thinks of the moment after you’ve let go of one bar and before you’ve caught the next, when you don’t know what happens now.',
 '>Life pries our fingers loose and no matter how much we try to avoid it, we end up in the suspended moment, not knowing what comes next.',
@@ -66,7 +66,7 @@ const teachings=[
 'Pick one bar you grab every day: the fridge door, the phone, the last word. Once today, stop with your hand halfway. Count three breaths and feel how much you want to finish the motion. Then choose.',
 'Which bar do you reach for when you don’t know what comes next?',
 'Diane Eshin Rizzetto · Waking Up to What You Do, chapter 3'],
-['Hooked','0',[
+['Hooked',{0:'Catching the pull early, while it’s still small'},[
 'Pema Chödrön uses a Tibetan word, shenpa, for something you’ll recognize. It’s usually translated as attachment. She calls it getting hooked.',
 '>Someone looks at us in a certain way, or we hear a certain song, or walk into a certain room and boom. We’re hooked.',
 'The song might be one you used to drink to. The room might be your own kitchen at six o’clock.',
@@ -75,7 +75,7 @@ const teachings=[
 'Choose something small that hooks you today, such as a slow driver or a message you don’t like. Say to yourself, “Hooked.” Find it in your body and take three breaths before you do anything. Do this with small things all day.',
 'Where in your body do you first feel it when you’re hooked?',
 'Pema Chödrön · Practicing Peace in Times of War, How to Meditate and Living Beautifully with Uncertainty and Change, quoted in The Essential Pema'],
-['Six animals and a post','05',[
+['Six animals and a post',{0:'What to do while the wanting pulls at you',5:'Coming back to your feet when you’re pulled in every direction'},[
 'Suppose you caught six animals, the Buddha says: a snake, a dolphin, a bird, a dog, a jackal and a monkey. You tie each one to a rope, knot the ropes together in the middle and let them loose.',
 '>Then those six animals with different domains and ranges would each pull toward their own domain and range.',
 'The dolphin wants the water. The bird wants the sky. The dog wants the village. They pull until they’re worn out, and then the strongest one gets its way and drags the rest along. That’s a fair picture of some evenings.',
@@ -84,7 +84,7 @@ const teachings=[
 'When you feel pulled, stand still and feel the soles of your feet. Name what’s pulling, one animal at a time: the wine in the fridge, the phone, the argument. After each one, go back to your feet.',
 'Which animal has been the strongest lately?',
 'The Buddha · The Simile of Six Animals, Linked Discourses 35.247 · translated by Bhikkhu Sujato','https://suttacentral.net/sn35.247/en/sujato'],
-['Neither standing nor swimming','06',[
+['Neither standing nor swimming',{0:'Getting through without giving up or wearing yourself out'},[
 'Late one night a shining visitor comes to the Buddha and asks how he crossed the flood. The flood is an old image for what sweeps people away, craving included.',
 '>When I stood, I sank under. When I swam, I was swept away. That’s how I crossed the flood neither standing nor swimming.',
 'It’s a strange answer, and the discourse doesn’t explain it. Here is one way to hear it. Standing is telling yourself there’s nothing to be done, this is just how you are. Swimming is the week of total effort, with every new rule starting at once, until you’re exhausted and the current takes you.',
@@ -93,7 +93,7 @@ const teachings=[
 'Ask which one you’ve been doing this week, standing or swimming. If you’ve been standing, do one small thing today. If you’ve been swimming, keep the promise that matters most, let the other new rules wait and go to bed early.',
 'When things get hard, do you tend to sink or to get swept away?',
 'The Buddha · Crossing the Flood, Linked Discourses 1.1 · translated by Bhikkhu Sujato','https://suttacentral.net/sn1.1/en/sujato'],
-['The king’s dinner','0',[
+['The king’s dinner',{0:'Getting help at the exact moment a habit is strongest'},[
 'King Pasenadi ate rice by the bucketful. One day he came to see the Buddha straight from a meal, huffing and puffing, and the Buddha spoke a verse for him.',
 '>When a man is always mindful, knowing moderation in eating, his discomfort fades, and he ages slowly, taking care of his life.',
 'The king could have nodded and gone home. He turned to the young man standing behind him and asked him to memorize the verse and recite it whenever dinner was served. He offered to pay him every day for doing it.',
@@ -102,7 +102,7 @@ const teachings=[
 'Work out the exact moment that gives you trouble: the drive home, the first hour after the kids are asleep. Ask someone to send you a message then, or set an alarm with your own words in it. Write the words now.',
 'What would you want to hear at that moment, and from whom?',
 'The Buddha · A Bucketful of Rice, Linked Discourses 3.13 · translated by Bhikkhu Sujato','https://suttacentral.net/sn3.13/en/sujato'],
-['The year has hardly begun','6',[
+['The year has hardly begun',{6:'Why a mistake doesn’t mean you’ve quit'},[
 'Shunryu Suzuki once sent a student a calendar with a good motto on every page. The student wrote back that they were trying to follow them.',
 '>But the year has hardly begun, and already I have failed!',
 'Suzuki answers with a phrase from Dōgen, shoshaku jushaku, which he translates as “one continuous mistake.” A Zen master’s life could be described as so many years of it, he says. He means so many years of single-minded effort.',
@@ -111,7 +111,7 @@ const teachings=[
 'If you slipped, write down what happened in two plain sentences, with no adjectives about yourself. Under that, write the next ordinary thing you’ll do: drink some water, call someone, go to work. Do that one.',
 'What would you keep doing if you knew you’d get it wrong sometimes?',
 'Shunryu Suzuki · Zen Mind, Beginner’s Mind, “The Marrow of Zen”'],
-['Before, during and after','46',[
+['Before, during and after',{6:'What to do once you’ve already done harm'},[
 'The Buddha is talking to Rāhula, who by tradition is his son. He asks what a mirror is for. Checking your reflection, Rāhula says. Then check what you do in the same way, the Buddha tells him. Will it hurt me? Will it hurt someone else, or both of us?',
 'He goes through the question three times. Check before you act. Check while you’re acting, and if it’s doing harm, stop there. Then check afterward.',
 'The middle one is easy to forget. Two drinks in, you can still put the glass down. Halfway through a cruel sentence, you can stop talking.',
@@ -121,7 +121,7 @@ const teachings=[
 'Tonight, look back at one thing you did today and ask who it helped and who it hurt. If it hurt someone, tell one sensible person about it, or go to the one you hurt. If it did some good, let yourself be glad.',
 'Who is your sensible person?',
 'The Buddha · Advice to Rāhula at Ambalaṭṭhika, Middle Discourses 61 · translated by Bhikkhu Sujato','https://suttacentral.net/mn61/en/sujato'],
-['Your vows are working','6',[
+['Your vows are working',{6:'Why a promise you broke last night still applies this morning'},[
 'Someone said to Diane Rizzetto, “The longer I practice, the more I realize the impossibility of keeping my vows.” She was pleased.',
 '>Wonderful. Your vows are working. Hold to your vows.',
 'We usually treat a promise as something we either keep or break. Break it once and it’s finished, so you may as well finish the bottle. Rizzetto thinks a vow is there mainly to help us see ourselves. “The first thing we encounter after taking a vow is how often our unwillingness to do this arises.”',
@@ -130,7 +130,7 @@ const teachings=[
 'Write your promise in one sentence, small enough to be about today. Put it where you’ll see it tonight. If you break it, leave it up and read it again in the morning.',
 'What has your promise shown you about yourself so far?',
 'Diane Eshin Rizzetto · Deep Hope, chapter 5'],
-['The meal you don’t accept','1',[
+['The meal you don’t accept',{1:'Leaving someone else’s anger with them'},[
 'A man known as Bhāradvāja the Rude heard that someone from his clan had joined the Buddha’s community. He came to see the Buddha and shouted insults at him. When he’d finished, the Buddha asked whether he ever had guests.',
 'Sometimes, he said. And did he serve them food? Sometimes. If they didn’t accept it, who did it belong to? It would still belong to me, he said.',
 '>In the same way, brahmin, when you abuse, harass, and attack us who do not abuse, harass, and attack, we don’t accept it. It still belongs to you, brahmin, it still belongs to you!',
@@ -139,7 +139,7 @@ const teachings=[
 'When someone hands you their bad mood tonight, picture it as a plate. You can look at it. You can say, “I can see you’re upset.” Then leave it on their side of the table, and see how long you can keep your hands off it.',
 'Whose anger have you been eating lately?',
 'The Buddha · With Bhāradvāja the Rude, Linked Discourses 7.2 · translated by Bhikkhu Sujato','https://suttacentral.net/sn7.2/en/sujato'],
-['One day a week','1',[
+['One day a week',{1:'Finding out what anger feels like when you don’t express it'},[
 'For several years Ezra Bayda has kept one day a week when he tries not to express any negative emotion, out loud or in his head. He says the point isn’t to behave well. On that day he can see where anger starts.',
 'On one of those days a policeman stopped him for sliding through a stop sign. He felt the heat come up and his defense getting ready. Then he remembered what day it was. He could feel a layer of fear in it too, a fear of losing control. He was able to be pleasant while the ticket was being written.',
 '>What is difficult is that we want to be angry.',
@@ -147,7 +147,7 @@ const teachings=[
 'Pick one day this week. When irritation comes up, don’t say it and don’t rehearse it. Label the thought the way Bayda does: “Having a believed thought that this isn’t fair.” Then feel what’s happening in your face and chest.',
 'What do you get out of being angry?',
 'Ezra Bayda · Being Zen, chapter 8'],
-['The man in the tree','1',[
+['The man in the tree',{1:'The unspoken rule underneath your anger'},[
 'Diane Rizzetto tells this one. A man hears that his wife is meeting a lover in the garden every night. He climbs a tree to catch them. He waits for hours, cold and tired, and gets angrier with every scene he imagines. Nobody comes but a raccoon and a stray cat. At last he’s so worked up that he falls out of the tree, and the neighbors come running. He tells them everything. One of them scratches his head.',
 '>But you’re not married!',
 'Rizzetto doesn’t think anger is always wrong. It can tell you that you’re being mistreated, or that someone needs you to step in. When it’s the other kind, she asks a question: “Is there a requirement not being met here?”',
@@ -155,7 +155,7 @@ const teachings=[
 'The next time you’re angry, finish this sentence: “They’re supposed to…” or “I’m supposed to…” That’s the requirement. Then check how much of the scene you’ve seen for yourself, and how much you’ve filled in from up in the tree.',
 'What are you angry about that hasn’t actually happened?',
 'Diane Eshin Rizzetto · Waking Up to What You Do, chapter 11'],
-['Back to the copy shop','13',[
+['Back to the copy shop',{1:'Going back to apologize when you were sure you were right'},[
 'A student of Diane Rizzetto’s was in a hurry at a crowded copy shop. The young woman at the counter misunderstood a request, took it as criticism and snapped. The student answered in what they call their “Zen student” voice. Inside, they were furious, and they thought about reporting her.',
 'About thirty feet from the door they decided to wait. For the next few days they kept returning to it. At first there was only anger. Then her face came back.',
 '>I saw the tears in her eyes and heard the quiver in her voice—both of which I had blocked out in the heat of anger.',
@@ -164,7 +164,7 @@ const teachings=[
 'Take an argument from the past week. Run through it once more and look only for what you left out: their face, the hour, what else they were dealing with. If there’s an apology in it, keep it short and don’t ask for one back.',
 'What did you block out the last time you were sure you were right?',
 'Diane Eshin Rizzetto · Deep Hope, chapter 4'],
-['Making a list','34',[
+['Making a list',{4:'Still trying to prove yourself to a parent'},[
 'For ten summers, starting when he was eleven, Ezra Bayda worked in his father’s souvenir store on the boardwalk in Atlantic City. When business was slow his father would sometimes explode, most often at him. He wasn’t trying. He was unappreciative. He was just going through the motions.',
 'So he tried harder. He began writing down every sale and adding them up at the end of the day to show his father. He kept making that kind of list for many years, in one form or another.',
 '>Each of us has to see our own version of “making a list.”',
@@ -173,7 +173,7 @@ const teachings=[
 'Do one useful thing today and tell nobody. Don’t log it here, either. Notice whether it feels finished, or whether you’re still waiting for someone to see it.',
 'Who are you still showing your list to?',
 'Ezra Bayda · Being Zen, chapter 12'],
-['If only','4',[
+['If only',{4:'Trying to control the people you love, or acting as if you don’t need them'},[
 'Joko Beck caused a stir by writing that relationships don’t work. Her student Barry Magid thinks she was talking about using other people as a cure for our own fear.',
 '>Antidotes are all versions of “if only…”',
 'If only I weren’t alone. If only he were more understanding. If only he’d stop drinking. Somebody may be saying that last one about you.',
@@ -182,7 +182,7 @@ const teachings=[
 'Listen for an “if only” about someone at home. Write it down, and then write what you’re afraid of if it never changes. Tonight, ask that person for one thing you need, as a request they’re free to turn down.',
 'When you feel unsafe with people, do you try to control them, or do you stop needing them?',
 'Barry Magid · Ending the Pursuit of Happiness, “Attachment and Detachment”'],
-['A kiss on the knee','4',[
+['A kiss on the knee',{4:'What you learned as a child about being hurt'},[
 'A little girl falls in the park and scrapes her knee. She runs crying to her mother, who picks her up and says, “I’ll kiss it and make it better.”',
 'Barry Magid, a psychoanalyst as well as a Zen teacher, asks what’s going on there. The kiss doesn’t take the pain away. It gives her somewhere safe to have it. She learns that it hurts, that it fades, and that after a while she’ll go back to playing.',
 'It doesn’t always go like that. Nobody comes, or the other kids make fun of her, or her mother is worn out and snaps. Then a child learns other things about pain. It’s her fault, or it’s nothing, or somewhere there must be something that will make it disappear for good.',
@@ -191,7 +191,7 @@ const teachings=[
 'The next time something hurts, put a hand where you feel it. Say what you’d say to a child who’d fallen: “I know. That hurts.” Stay for a minute, and don’t try to cheer yourself up.',
 'What happened in your house when you came in crying?',
 'Barry Magid · Ending the Pursuit of Happiness, “A Mother’s Kiss”'],
-['The length of the list','14',[
+['The length of the list',{1:'Slowly forgiving someone who hurt you',4:'When a parent is on the list of people you can’t forgive'},[
 'Joko Beck had a plain test for how practice is going. Think of your list of people you can’t forgive, and ask whether it’s getting shorter.',
 'She doesn’t pretend that everything on it is small. Some things are horrible, she says, and “you don’t have to like a person or like what they do.” She also warns against rushing it for the sake of moving on. She still had two people on her own list. She’d been working on one of them for many, many years.',
 '>Their name has faded on that list—the potency is a lot different than it was —but I’ve still got a long way to go.',
@@ -200,7 +200,7 @@ const teachings=[
 'Write the list. Leave the worst one alone for now. Pick the person you might be closest to forgiving, and spend one minute with what comes up when you read their name. That’s all for today.',
 'Whose name has faded a little?',
 'Charlotte Joko Beck · Ordinary Wonder, “Nothing to Forgive”'],
-['No complaints whatsoever','3',[
+['No complaints whatsoever',{3:'Noticing how often life isn’t suiting you'},[
 'A man travels a long way to ask Sono, a woman known for her wisdom, how to put his heart at rest. She gives him something to say every morning and evening, and whenever anything happens: “Thanks for everything. I have no complaints whatsoever.”',
 'He says it for a year. Then he comes back angry. Nothing has changed, he tells her. He’s as selfish as he ever was. What should he do now?',
 '“Thanks for everything,” says Sono. “I have no complaints whatsoever.” He starts to laugh.',
@@ -210,7 +210,7 @@ const teachings=[
 'For one evening, count your complaints, including the ones you only think. You don’t have to stop. Each time, listen for what’s under it: tired, hurt, left out. If something does need to change, ask for it plainly.',
 'Which complaint have you been dressing up as help?',
 'Charlotte Joko Beck · Ordinary Wonder, “See Your Complaint”'],
-['Feather beds','34',[
+['Feather beds',{3:'When someone turns out not to be what you expected'},[
 '“In life, we try to have feather beds,” Joko Beck says. We pick friends and jobs and partners because we think we’ll land softly. They understand our jokes. They think we’re great. Maybe they think they’ve found a feather bed in us, too.',
 'Then someone gets laid off, or someone gets ill. Someone is quiet for a moment and we decide it’s about us. “Now, your bed somehow has lumps.”',
 '>No real relationship is all downy pillows and feathers.',
@@ -219,7 +219,7 @@ const teachings=[
 'Think of someone who has disappointed you lately. Write down what you expected of them, in as much detail as you can. Read it back, and ask whether they ever agreed to it.',
 'Who have you been expecting to land on?',
 'Charlotte Joko Beck · Ordinary Wonder, “The Other Side of the Mountain”'],
-['Parsnips','3',[
+['Parsnips',{3:'When what’s on your plate isn’t what you wanted'},[
 'Joko Beck hates parsnips. Imagine, she says, that your best friend has made a big bowl of them from a wonderful new recipe, and is loading up your plate.',
 'You could move them around. You could feed them to the dog. You could “read a book about them.” You could tell yourself how lucky you are to have parsnips, in which case, she says, you’ll throw up.',
 '>A parsnip is still a parsnip. It’s still there needing to be eaten.',
@@ -228,7 +228,7 @@ const teachings=[
 'Name the parsnip: a bill, a phone call, a conversation, a first evening without a drink. Cut a piece so small it’s almost silly, like opening the envelope or looking up the number. Do that piece today and stop there.',
 'What have you been moving around your plate?',
 'Charlotte Joko Beck · Ordinary Wonder, “Meet the Parsnips”'],
-['Nothing is getting fixed','2',[
+['Nothing is getting fixed',{2:'What you’re hoping for when you’re bored'},[
 'Everybody who sits gets bored after a while, Joko Beck says. Twenty minutes can feel like a lifetime. She got interested in what the boredom was saying.',
 '>When we get bored, we’re really saying, “Nothing is getting fixed here.”',
 'She thinks boredom is a kind of wanting. We had hoped that something would fill us up: meditation, a new relationship, the Padres winning a baseball game. It didn’t, or it stopped. Now we want something to distract us.',
@@ -237,7 +237,7 @@ const teachings=[
 'The next time you’re bored, leave the phone where it is for five minutes. Say, “I want it to be different,” and see whether that’s true. Then look for whatever is under it. It might be sadness, or worry, or just tiredness.',
 'What did you hope would be fixed by now?',
 'Charlotte Joko Beck · Ordinary Wonder, “Boredom Is Another Name for Practice”'],
-['The temple cat','25',[
+['The temple cat',{2:'Getting curious about what you’re sure you already know',5:'Being relaxed and wide awake at the same time'},[
 'In college, Guo Gu lived above a Buddhist temple in New York. The temple had a lot of mice, and it had a cat. The mice would cross the room looking for crumbs while everyone ate dinner, and the cat just lay there, sleeping.',
 'You might say the cat was too compassionate to hurt them. Guo Gu thinks it simply wasn’t interested.',
 'He prefers another cat, one that’s watching a mouse hole. It’s relaxed, and it’s wide awake. He calls this kind of interest “fascination without interference,” and compares it to a mother knitting in the same room as her toddler. She’s with the child, and she isn’t controlling every move.',
@@ -246,7 +246,7 @@ const teachings=[
 'Pick something you’re sure you know: the walk to the car, your tea, the voice of someone you live with. Give it two minutes and look for three things you hadn’t noticed. When your mind wanders, skip the scolding and get more interested.',
 'Who or what have you stopped being curious about?',
 'Guo Gu · Silent Illumination, chapter 4'],
-['Tasting or judging','25',[
+['Tasting or judging',{2:'When an evening without a drink seems flat',5:'Doing one thing without judging it'},[
 'Joko Beck was eating with some students when one of them asked another, “Are you tasting or are you judging?” She thought that summed up the human problem in a nutshell.',
 'You can ask it about nearly anything. Are you driving, or going over last week? Are you giving the kids a bath, or writing tomorrow’s email? She thinks listening is the hardest.',
 '>Are you listening, or do you already have thoughts about what that person is saying before they’ve even finished the sentence?',
@@ -255,7 +255,7 @@ const teachings=[
 'Take the first three bites of dinner without talking or reading. Notice heat, salt, texture. When an opinion shows up, let it sit there and take the next bite.',
 'What did you last taste all the way through?',
 'Charlotte Joko Beck · Ordinary Wonder, “99.4% of Our Problems”'],
-['The golden age','035',[
+['The golden age',{0:'The anxiety underneath the partying and drinking'},[
 'In high school and college, Ezra Bayda loved to party, loved to dance and loved to drink. If you’d asked, he would have said that fear wasn’t his problem. For some time afterward he thought of those as his best years.',
 'Much later, an old song came on. He felt a sweet kind of nostalgia, and in the middle of it an agitation in the pit of his stomach. He recognized it as anxiety. It had been there all along.',
 '>This anxiety had probably been motivating me to frantically have fun and seek diversions.',
@@ -264,7 +264,7 @@ const teachings=[
 'When you catch yourself hunting for something to do, eat or drink, stop and ask, “What is this?” Answer only with what you can feel: where it is, whether it moves, how strong it is. Ask again after a minute.',
 'What might have been underneath the good times?',
 'Ezra Bayda · Being Zen, chapter 9'],
-['You’re here','35',[
+['You’re here',{3:'When it feels as if you’ve achieved nothing',5:'Being here without asking whether it’s enough'},[
 'A couple of days before he died, Toni Packer’s husband, Kyle, lifted his arms and said in despair, “I have achieved nothing in my life, nothing!” She laid her head on his chest and whispered in his ear.',
 '>You’re here, Kyle. You’re here!',
 'He went quiet.',

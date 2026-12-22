@@ -38,11 +38,19 @@ assert.equal(new Set(teachings.map(t=>t[4])).size,30)
 for(const [i,[title,tags,body,exercise,question,source]] of teachings.entries()){
  teaching(i)
  for(const words of [title,exercise,question,source,...body.map(p=>p.replace(/^>/,''))])assert.ok(words&&modal.innerHTML.includes(words),title)
- assert.ok(tags&&[...tags].every(t=>topics[t]),title)
+ assert.ok(Object.keys(tags).length&&Object.entries(tags).every(([t,why])=>topics[t]&&why),title)
 }
 assert.equal(new Set(cravingWeek).size,7)
-assert.ok(cravingWeek.every(n=>teachings[n][1].includes('0')))
-for(let i=-1;i<topics.length;i++){topic=i;assert.match(matches(),/teaching\\(/)}
+assert.ok(cravingWeek.every(n=>teachings[n][1][0]))
+for(let i=-1;i<topics.length;i++){
+ topic=i
+ const list=matches()
+ for(const [n,[title,why]] of teachings.entries())assert.equal(list.includes("teaching("+n+")"),i<0||!!why[i],title)
+ for(const [n,[,title,why]] of wisdom.entries()){
+  assert.equal(list.includes("wisdomPage("+n+")"),!!why[i],title)
+  if(why[i])assert.ok(list.includes(why[i]),title)
+ }
+}
 topic=-1
 data=blank(); today='2026-12-31';year=2026
 data.days[today]={note:'test',drink:0}

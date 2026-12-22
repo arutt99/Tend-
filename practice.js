@@ -97,7 +97,7 @@ function practicePage(){
   contents=reading(indexDay())+shelves()+
    `<details class="panel"><summary>A week with craving</summary><p class="sub">Seven of the longer readings, one for each day. Start whenever you like, and pick up where you left off if you miss one.</p>${cravingWeek.map((n,i)=>row(`<span><span class="sub">Day ${i+1}</span><br>${teachings[n][0]}</span>`,`teaching(${n})`)).join('')}</details>
    <details class="panel"><summary>All ${readings.length-firstDaily} daily reflections</summary>${readings.slice(firstDaily).map(([t],i)=>row(t,'read('+(firstDaily+i)+')')).join('')}</details>
-   <details class="panel"><summary>Short passages and kōans</summary>${wisdom.map(wisdomRow).join('')}</details>
+   <details class="panel"><summary>Short passages and kōans</summary>${wisdom.map(([author,t],i)=>listRow(t,author,'','wisdomPage('+i+')')).join('')}</details>
    <details class="panel"><summary>From the Dhammapada</summary>${verses.map(([v,n])=>'<blockquote>“'+v+'”</blockquote><p class="sub">F. Max Müller · verse '+n+'</p>').join('')}${link('Read the public-domain translation','https://www.gutenberg.org/files/2017/2017-h/2017-h.htm')}</details>`
  }
  return `<section class="page stack"><h1>Practice</h1>${segments(['Read','Sit','Play','Saved'],shelf,'switchShelf')}${contents}</section>`
