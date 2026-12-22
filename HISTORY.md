@@ -1,5 +1,11 @@
 # Tend development history
 
+## December 22, 2026 · Library readings
+
+Replaced the 53 daily reflections with 53 new ones and added 30 longer readings, each with a practice and a question. Seven of them form A week with craving. Both draw on Charlotte Joko Beck, Ezra Bayda, Diane Eshin Rizzetto, Barry Magid, Guo Gu, Pema Chödrön, Toni Packer, Shunryu Suzuki, Henry Shukman, Dōgen and early discourses translated by Bhikkhu Sujato. Modern books are summarized, with short credited quotations. Quotations were checked by script against the source texts. The passage attributed to Bodhidharma is a free rendering, compared with the text on Chinese Wikisource. Books and extracted text stay out of the repository.
+
+The earlier reflections keep their IDs 0–52, so saved answers and bookmarks open their original text. New reflections use 53–105. Longer readings use `t0`, `t1` and so on in the same saved fields, which earlier versions ignore. The storage key and backup format are unchanged. Offline cache is now 16.
+
 ## December 22, 2026 · Teachings
 
 Added 27 passages with practices to the subject shelves in Practice and 10 verses from the Müller Dhammapada. Early Buddhist entries were checked against SuttaCentral, Zen entries against Chinese Wikisource, and verses against Project Gutenberg. The two Bashō poems were checked only through search results. Offline cache is now 15. Daily reflections and bookmarks are unchanged.

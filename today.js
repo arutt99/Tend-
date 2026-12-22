@@ -24,7 +24,7 @@ function dayConnections(k){
  const d=data.days[k]||{},extra=[]
  if(data.sitting?.[k])extra.push(durationText(data.sitting[k])+' of quiet sitting')
  for(const [i,words] of Object.entries(d.responses||{})){
-  if(words&&readings[i])extra.push(row('On “'+readings[i][0]+'”',`respond(${Number(i)},'${k}')`))
+  if(words&&reflection(i))extra.push(row('On “'+reflection(i)[0]+'”',`respond(${idText(i)},'${k}')`))
  }
  return extra.length?'<div class="connections">'+extra.join('')+'</div>':''
 }

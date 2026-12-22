@@ -1,4 +1,4 @@
-const topics=['Craving','Anger','Boredom','Disappointment','Family patterns','Being present']
+const topics=['Craving','Anger','Boredom','Disappointment','Family patterns','Being present','After a slip']
 const sourceLinks={
 'Bashō':'https://ja.wikisource.org/wiki/芭蕉俳句全集',
 'Zen kōan':'https://zh.wikisource.org/wiki/無門關',
@@ -30,15 +30,15 @@ const wisdom=[
 ['Early Buddhism','A good friend','034','Ānanda suggests good friendship is half the spiritual life. The Buddha gives it the weight of the whole.','Think of somebody with whom it is easy to be honest. Make time for them this week.','SN45.2'],
 ['Early Buddhism','Knowing a breath','025','The practitioner recognizes a long breath as long and a short breath as short, gradually bringing awareness to the whole body.','Notice the length of three breaths without trying to change them.','MN118'],
 ['Dhammapada','A steady rock','13','The wise remain steady amid criticism and praise, like a rock unmoved by wind.','Let a comment be just a sound for one breath before you answer.','Verse 81'],
-['Dhammapada','A little at a time','034','A vessel fills drop by drop. Small acts of goodness gather in the same way.','Name one small choice you made today that you would gladly repeat.','Verse 122'],
+['Dhammapada','A little at a time','0346','A vessel fills drop by drop. Small acts of goodness gather in the same way.','Name one small choice you made today that you would gladly repeat.','Verse 122'],
 ['Dhammapada','Meeting anger','14','The verse invites us to meet anger with freedom from anger and stinginess with generosity.','Lower your voice by one degree. There is time to choose the next sentence.','Verse 223'],
 ['Dhammapada','A wandering mind','02','The mind is quick to fly wherever it wants. Training it takes care and brings ease.','Each time the thought of a drink returns, feel one foot against the floor.','Verse 35'],
 ['Dhammapada','A lasting change','03','The verse asks whether a smaller pleasure can be released for the sake of a greater one.','Imagine tomorrow morning in detail. What would you like to make possible tonight?','Verse 290'],
 ['Bashō','By the hedge','25','Looking closely, I find shepherd’s purse in flower beside the hedge.','Look at something you pass every day until you notice one new detail.','Yoku mireba'],
 ['Bashō','Mountain violets','25','Along the mountain path, something about them draws me near. Wild violets.','Let one small thing slow you down today. You do not need to say why it matters.','Yamaji kite'],
-['Early Buddhism','Tuning the lute','035','The Buddha reminds Soṇa, once a lute player, that strings sound poor when too tight or too slack. Effort needs tuning in the same way.','Is tonight’s effort strained or slack? Adjust it by one small turn.','AN6.55'],
+['Early Buddhism','Tuning the lute','0356','The Buddha reminds Soṇa, once a lute player, that strings sound poor when too tight or too slack. Effort needs tuning in the same way.','Is tonight’s effort strained or slack? Adjust it by one small turn.','AN6.55'],
 ['Early Buddhism','Six animals','05','Six animals are tied to one strong post. Each pulls toward its own haunt until, tired out, they settle beside it. The post is mindfulness of the body.','Let the urge pull. Keep returning to the weight of your body where you are.','SN35.247'],
-['Early Buddhism','A lump of salt','34','A lump of salt makes a small bowl of water undrinkable. The same lump dropped into the Ganges does not. The discourse compares this to how the same small misdeed can weigh differently on different lives.','Hold one mistake beside everything else you have cared for this month.','AN3.100'],
+['Early Buddhism','A lump of salt','346','A lump of salt makes a small bowl of water undrinkable. The same lump dropped into the Ganges does not. The discourse compares this to how the same small misdeed can weigh differently on different lives.','Hold one mistake beside everything else you have cared for this month.','AN3.100'],
 ['Early Buddhism','The unaccepted meal','14','A man arrives angry and insults the Buddha. The Buddha asks who keeps the food when a guest declines it. The host does. In the same way, he does not accept the abuse.','When a sharp remark is offered tonight, consider leaving it on the plate.','SN7.2'],
 ['Early Buddhism','A bowl of oil','05','Someone must carry a bowl filled to the brim with oil through a crowd watching a famous dancer, without spilling a drop. The full bowl stands for mindfulness of the body.','Fill a cup nearly to the top and carry it slowly across the room. Notice where your attention goes.','SN47.20'],
 ['Early Buddhism','The raft','03','A traveler builds a raft and crosses a dangerous flood. Safe on the far shore, should they carry it on their head? The teaching is for crossing over, not for holding on.','Is there a way of coping that helped you once and has become heavy to carry?','MN22'],
@@ -63,15 +63,17 @@ const wisdom=[
 ['Faith in Mind','Gain and loss','13','Gain and loss, right and wrong. Let them all go at once.','Take one breath in which today is neither a success nor a failure.','Lines on gain and loss']
 ]
 let topic=-1
+const wisdomRow=([author,t],i)=>row('<span>'+t+'<br><span class="sub">'+author+'</span></span>','wisdomPage('+i+')')
 function shelves(){
-return '<article id="shelves"><small>Browse by subject</small><div class="filters">'+['Traditions',...topics].map((t,i)=>btn(t,'filterShelf('+(i-1)+')',topic===i-1?'selected':'')).join('')+'</div><div id="shelfList">'+matches()+'</div></article>'
+return '<article id="shelves"><small>Longer readings</small><div class="filters">'+['All',...topics].map((t,i)=>btn(t,'filterShelf('+(i-1)+')',topic===i-1?'selected':'')).join('')+'</div><div id="shelfList">'+matches()+'</div></article>'
 }
+// Longer readings first. Choosing a subject adds the short passages that fit it.
 function matches(){
-let extra=[[2,6,26,37,38],[9,23,25,39],[11,20,30,45],[13,24,32,42],[1,10,19,29,36,41,49],[3,7,12,17,43]]
-const sourceRows=wisdom.map(([author,t,tags],i)=>topic===-1||tags.includes(String(topic))?row('<span>'+t+'<br><span class="sub">'+author+'</span></span>','wisdomPage('+i+')'):'').filter(Boolean)
-const originals=(extra[topic]||[]).map(i=>row(readings[i][0]+' · Tend','read('+i+')'))
-const rows=originals.concat(sourceRows)
-return rows.slice(0,4).join('')+(rows.length>4?'<details><summary>Show '+(rows.length-4)+' more</summary>'+rows.slice(4).join('')+'</details>':'')
+const fits=tags=>topic===-1||tags.includes(String(topic))
+const long=teachings.map(([t,tags,,,,source],i)=>fits(tags)?row('<span>'+t+'<br><span class="sub">'+source.split(' · ')[0]+'</span></span>','teaching('+i+')'):'').filter(Boolean)
+const short=topic===-1?[]:wisdom.map((entry,i)=>fits(entry[2])?wisdomRow(entry,i):'').filter(Boolean)
+const rows=long.concat(short)
+return rows.slice(0,5).join('')+(rows.length>5?'<details><summary>Show '+(rows.length-5)+' more</summary>'+rows.slice(5).join('')+'</details>':'')
 }
 function filterShelf(i){topic=i;$('#shelves').outerHTML=shelves()}
 function wisdomPage(i){
