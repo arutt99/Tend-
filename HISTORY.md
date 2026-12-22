@@ -1,5 +1,9 @@
 # Tend development history
 
+## December 22, 2026 · Teachings
+
+Added 27 passages with practices to the subject shelves in Practice and 10 verses from the Müller Dhammapada. Early Buddhist entries were checked against SuttaCentral, Zen entries against Chinese Wikisource, and verses against Project Gutenberg. The two Bashō poems were checked only through search results. Offline cache is now 15. Daily reflections and bookmarks are unchanged.
+
 ## December 22, 2026 · Four tabs
 
 Reorganized the app so each feature has one home: Today, Journal, Garden and Practice. Habits are logged on Today or a date's sheet and summarized in Garden. Journal gathers all writing, letters and My why behind one Write menu. Today offers a single suggestion at a time. Still Life moved from Today to Practice → Play and remains in Craving help. The bell moved to Practice → Sit.

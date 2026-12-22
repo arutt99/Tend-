@@ -67,5 +67,15 @@ const legacyPractices=[
 const verses=[
 ['Even by the falling of water-drops a water-pot is filled','122'],
 ['hatred ceases by love','5'],
-['Earnestness is the path of immortality','21']
+['Earnestness is the path of immortality','21'],
+['a tamed mind brings happiness','35'],
+['If one man conquer in battle a thousand times thousand men, and if another conquer himself, he is the greatest of conquerors.','103'],
+['Victory breeds hatred, for the conquered is unhappy. He who has given up both victory and defeat, he, the contented, is happy.','201'],
+['Health is the greatest of gifts, contentedness the best riches; trust is the best of relationships','204'],
+['He who holds back rising anger like a rolling chariot, him I call a real driver; other people are but holding the reins.','222'],
+['Let a man overcome anger by love, let him overcome evil by good','223'],
+['Let a wise man blow off the impurities of his self, as a smith blows off the impurities of silver one by one, little by little, and from time to time.','239'],
+['The fault of others is easily perceived, but that of oneself is difficult to perceive','252'],
+['You yourself must make an effort.','276'],
+['If by leaving a small pleasure one sees a great pleasure, let a wise man leave the small pleasure, and look to the great.','290']
 ]
