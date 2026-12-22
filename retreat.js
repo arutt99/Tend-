@@ -38,20 +38,24 @@ function immerse(title,body){
 show(title,'<section class="sanctum">'+body+'</section><label class="sound">Soundscape <select onchange="soundscape(this.value)">'+['Quiet','Rain','Bamboo','Stream','Temple bells'].map(s=>'<option '+(sound===s?'selected':'')+'>'+s+'</option>').join('')+'</select></label>')
 modal.className='retreat'
 }
-function pause(){
- sessionActive=true
+// Your own words, for when you want a drink.
+function ownWords(){
  const notes=locked?'':letterList(true)
  const starred=locked?null:recentNote()
  const reason=!locked&&hasWhy()?data.why:''
  const morning=locked?'':morningLine(today)
  const words=[[morning,'This morning'],[starred?.[1].note,'A note I kept'],[reason,'My reason']].filter(([word])=>word).map(([word,label])=>'<details><summary>'+label+'</summary><blockquote class="preserve">'+esc(word)+'</blockquote></details>').join('')
- immerse('Craving help',`<h2>Take a minute.</h2>
+ return words+(notes?'<details><summary>Letters to myself</summary>'+notes+'</details>':'')
+}
+function cravingHelp(){
+ const reason=!locked&&hasWhy()
+ immerse('Wanting a drink',`<h2>Take a minute.</h2>
  ${!locked&&hasPlan()?'<div class="prompt"><small>My first step</small><p class="preserve">'+esc(data.plan)+'</p></div>':'<p>Put both feet on the floor. Take a breath. You can decide what to do next in a minute.</p>'}
  ${btn(icon('lotus')+' Three breaths · 30 sec', "sit(30,'breaths')",'primary')}
  ${row('Still Life · Puzzle game','stillLife(true)')}
  ${row('Ride the urge · 90 seconds','sit(90)')}
  ${row('Check in with the urge','after()')}
- ${words}${notes?'<details><summary>Letters to myself</summary>'+notes+'</details>':''}
+ ${ownWords()}
  <details><summary>More ways to pause</summary>
  ${row('RAIN · 5 minutes',"sit(300,'rain')")}
  ${reason||hasPlan()?row('Remember why · 1 minute',"sit(60,'why')"):''}
@@ -61,7 +65,7 @@ function pause(){
 const rainSteps=[['Recognize','Name what’s here. “I’m noticing an urge.” What feeling comes with it?'],['Allow','Let the feeling be here for a breath. You can allow it without acting on it.'],['Investigate','Where is it strongest? What would help you right now? Food, rest, a little company?'],['Nurture','Offer yourself the words you would give a friend. “This is hard. I’m here with you.”']]
 function after(){
 immerse('Check in with yourself','<h2>How is the urge now?</h2>'+(!locked&&hasPlan()?'<blockquote>'+esc(data.plan)+'</blockquote>':'')+
-(locked?'':row('It passed without a drink · Log it','passed()'))+row('Stay a little longer','pause()')+row('Return without logging','modal.close()'))
+(locked?'':row('It passed without a drink · Log it','passed()'))+row('Stay a little longer','backHelp()')+row('Return without logging','modal.close()'))
 }
 function passed(){
 if(locked)return
@@ -72,9 +76,9 @@ function sit(seconds,kind=seconds===90?'wave':'silent',onFinish){
 const fromHelp=sessionActive||kind==='wave'
 if(!sessionActive)ring()
 sessionActive=true
-let name={wave:'Ride the wave',silent:'Quiet sitting',delay:'Delay the decision',why:'Remember why',rain:'RAIN'}[kind]
+let name={wave:'Ride the wave',silent:'Quiet sitting',delay:'Delay the decision',why:'Remember why'}[kind]||practiceName(kind)
 if(seconds===30)name='Three breaths'
-immerse(name,'<div class="center"><div class="orb"></div><h2 id="time"></h2><h3 id="step"></h3><p id="cue"></p><p class="sub">'+(kind==='rain'?'Based on Tara Brach’s RAIN. ':'')+'Keep this screen awake for the closing bell.</p>'+btn('Finish early',onFinish?'':fromHelp?'after()':'modal.close()','outline')+(fromHelp&&!onFinish?btn('Choose another practice','pause()','link'):'')+'</div>')
+immerse(name,'<div class="center"><div class="orb"></div><h2 id="time"></h2><h3 id="step"></h3><p id="cue"></p><p class="sub">'+(kind==='rain'?'Based on Tara Brach’s RAIN. ':'')+'Keep this screen awake for the closing bell.</p>'+btn('Finish early',onFinish?'':fromHelp?`finishHelp('${kind}')`:'modal.close()','outline')+(fromHelp&&!onFinish?btn('Choose another practice','backHelp()','link'):'')+'</div>')
 if(onFinish)modal.querySelector('.outline').onclick=onFinish
 const end=Date.now()+seconds*1000
 function tick(){
@@ -86,7 +90,7 @@ if(left<=0){
  }
  ring()
  if(onFinish)onFinish()
- else if(fromHelp)after()
+ else if(fromHelp)finishHelp(kind)
  else if(kind==='silent'){finishSession();show('Quiet sitting','<h2>'+durationText(seconds)+' complete</h2>'+btn('Done','modal.close()','primary'))}
  else after()
  return
@@ -97,7 +101,7 @@ let cue='Sit easily. When attention wanders, return to the feeling of breathing.
 if(seconds===30){step='Breath '+(1+Math.floor(elapsed/10));cue=elapsed%10<4?'Breathe in gently, at your own pace.':'Let the breath go without forcing it.'}
 if(onFinish)cue=$('#cue').textContent||cue
 if(kind==='wave')cue=['Feel the support beneath your feet.','Notice the urge in your body. Is there warmth, pressure or movement?','Watch for small changes. Let the wave move at its own pace.','Open your attention to the whole room. Choose one kind next step.'][Math.floor(elapsed/23)]
-if(kind==='rain')[step,cue]=rainSteps[Math.floor(elapsed/75)]
+if(calmCues[kind])[step,cue]=calmCues[kind](elapsed)
 if(kind==='why')cue=elapsed<30&&hasWhy()?data.why:hasPlan()?data.plan:data.why
 if(kind==='delay')cue=elapsed<300?'Put a little distance between you and the drink. Pour a glass of water.':elapsed<600?'Step outside or change rooms. What can you see, hear and feel?':hasPlan()?data.plan:'How does the urge feel now?'
 $('#step').textContent=step;$('#cue').textContent=cue

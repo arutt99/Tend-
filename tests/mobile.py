@@ -57,7 +57,8 @@ def run(browser, server):
     sheet.locator("#note").fill("A walk <before> dinner")
     sheet.locator("#keep").check()
     tap("Save note")
-    tap("Craving help")
+    tap("Steady me")
+    tap("I want a drink")
     sheet.get_by_text("A note I kept", exact=True).tap()
     expect(sheet).to_contain_text("A walk <before> dinner")
     tap("Three breaths · 30 sec")
@@ -68,7 +69,8 @@ def run(browser, server):
     tap("Read your note")
     sheet.locator("#keep").uncheck()
     tap("Save note")
-    tap("Craving help")
+    tap("Steady me")
+    tap("I want a drink")
     expect(sheet).not_to_contain_text("A walk <before> dinner")
     close()
     tab("Journal")
@@ -158,9 +160,50 @@ def run(browser, server):
     sheet.locator("#why").fill("A personal reason")
     sheet.locator("#plan").fill("Step outside for five minutes.")
     tap("Save my words")
-    tap("Craving help")
+    tap("Steady me")
+    tap("I want a drink")
     expect(sheet).to_contain_text("Step outside for five minutes.")
     close()
+    # Anxiety help rates before and after, and leaves the alcohol check-in alone.
+    before = state()["days"]
+    tap("Steady me")
+    tap("Both")
+    expect(sheet).to_contain_text("Step outside for five minutes.")
+    tap("7", sheet)
+    expect(sheet.locator(".ratings [aria-pressed=true]")).to_have_text("7")
+    sheet.get_by_role("button", name="Longer breath out").tap()
+    expect(sheet.locator("#step")).to_have_text("Breathe in")
+    tap("Finish early")
+    tap("4", sheet)
+    expect(sheet.locator("h2")).to_have_text("7 → 4")
+    tap("Try something else")
+    expect(sheet.locator(".ratings [aria-pressed=true]")).to_have_text("4")
+    sheet.get_by_role("button", name="What’s around you").tap()
+    for _ in range(4):
+        tap("Next", sheet)
+    tap("Finish", sheet)
+    tap("5", sheet)
+    tap("Try something else")
+    sheet.get_by_role("button", name="Still Life").tap()
+    page.frame_locator("dialog iframe").get_by_role("button", name="Leave Still Life").tap()
+    expect(sheet).to_contain_text("How strong is it now?")
+    tap("Done", sheet)
+    assert state()["steady"][day] == [{"kind": "exhale", "before": 7, "after": 4},
+                                      {"kind": "senses", "before": 4, "after": 5}]
+    assert state()["days"] == before
+    tab("Garden")
+    expect(main).to_contain_text("What steadies me")
+    tab("Today")
+    tap("Steady me")
+    tap("I feel anxious")
+    expect(sheet.locator(".ratings [aria-pressed=true]")).to_have_count(0)
+    expect(sheet).not_to_contain_text("Step outside for five minutes.")
+    for width in [320, 390, 768]:
+        page.set_viewport_size({"width": width, "height": 800})
+        assert sheet.evaluate("e=>e.scrollWidth<=e.clientWidth"), width
+    page.set_viewport_size({"width": 390, "height": 844})
+    close()
+    print("Passed anxiety help, ratings and return from Still Life")
     print("Passed bookmarks, practice return, journal responses, year boundary and plan")
 
     for width in [320, 390, 768, 1024, 1440]:
@@ -176,7 +219,8 @@ def run(browser, server):
     sheet.locator("#again").fill("synthetic passphrase")
     tap("Enable encryption")
     tap("Lock now")
-    tap("Craving help")
+    tap("Steady me")
+    tap("I want a drink")
     expect(sheet).not_to_contain_text("Step outside")
     expect(sheet).not_to_contain_text(intention)
     close()
@@ -191,7 +235,7 @@ def run(browser, server):
     assert state()["reviews"]["2027-05"][0] == "An easy day"
     assert not errors, errors
     context.close()
-    print("Passed locked craving help, encrypted offline reload and unlock")
+    print("Passed locked help, encrypted offline reload and unlock")
 
 
 if __name__ == "__main__":

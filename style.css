@@ -329,3 +329,15 @@ dialog .habits{border-bottom:1px solid var(--line);margin:0 0 12px}
 .intention>svg:only-of-type{width:22px;margin-left:0}
 .tally strong,.habit>span:first-of-type,.row>.sub{overflow-wrap:normal;flex-shrink:0}
 @media(max-width:365px){.habit>svg{display:none}.habitValue{font-size:14px}}
+/* Steady me */
+.aid{display:grid;gap:12px;margin:26px 0 20px}
+.aid .outline{background:#fffdf8e6;font-size:18px;min-height:60px}
+.ratings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+.ratings button{border:1px solid #b3bfb3;color:var(--green);background:#fffdf8e6;min-height:44px;padding:0}
+.ratings [aria-pressed=true]{background:var(--green);border-color:transparent;color:white}
+@media(min-width:560px){.ratings{grid-template-columns:repeat(11,minmax(0,1fr))}}
+.ends{margin-bottom:16px}
+.calmList{margin-top:26px}
+.calmList small{margin-bottom:8px}
+.calmList .sub{display:block;font-weight:400}
+.retreat .center .primary{margin-bottom:8px}

@@ -51,7 +51,7 @@ function gardenPage(){
   const name=new Date(y,i,1).toLocaleString('en-US',{month:'short'})
   return `<button class="month" onclick="pickMonth(${i})" ${y===year&&i>date(today).getMonth()?'disabled':''}><span>${name}</span><span class="dots">${monthDays(y,i).map(k=>'<i class="'+dayState(k)+'"></i>').join('')}</span></button>`
  }).join(''):`<div class="calendar">${[...'SMTWTFS'].map(s=>'<span>'+s+'</span>').join('')+'<span></span>'.repeat(new Date(y,month,1).getDay())+monthDays(y,month).map((k,i)=>{
-  const dot=hasWriting(k)||habitLine(k)||data.sitting?.[k]||data.days[k]?.passed
+  const dot=hasWriting(k)||habitLine(k)||data.sitting?.[k]||data.steady?.[k]||data.days[k]?.passed
   return `<button class="${dayState(k)} ${dot?'annotated':''}" ${k===today?'aria-current="date"':''} aria-label="${pretty(k)} · ${['No alcohol','I drank'][data.days[k]?.drink]||'Unmarked'}${dot?', includes entries':''}" ${k>today?'disabled':''} onclick="editDay('${k}')">${i+1}</button>`
  }).join('')}</div>`
  const habits=habitTrends(annual?y+'-'+(y===year?today.slice(5,7):'12'):m,annual)
@@ -59,7 +59,7 @@ function gardenPage(){
  ${gardenCard(y)}${segments(['Month','Year'],historyMode,'changeHistory')}
  <article class="dateCard">${selector}${y<2027?'<small>Practice calendar</small>':''}${summary}${grid}${legend}
  <p class="sub">${annual?'Choose a month to see its dates.':'Tap a date to view or edit it. A small dot marks a note, practice or habit.'}</p></article>
- ${annual?stats(y):''}${habits}</section>`
+ ${annual?stats(y):''}${habits}${steadyCard(annual?y:m)}</section>`
 }
 function journalList(m,preview=false){
  return Object.keys(data.days).filter(k=>editable(k)&&hasWriting(k)&&monthOf(k)===m).sort().reverse().map(k=>{
