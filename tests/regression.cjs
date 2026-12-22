@@ -15,9 +15,9 @@ const box={artCalls,Image:class {},Path2D:class {},document:{createElement:()=>c
 const test=vm.runInNewContext(scripts.join('\n')+`
 ;(async()=>{
 await pending
-assert.equal(readings.length,106)
+assert.equal(readings.length,143)
 assert.equal(firstDaily,53)
-assert.equal(new Set(readings.map(r=>r[2])).size,106)
+assert.equal(new Set(readings.map(r=>r[2])).size,143)
 assert.equal(readings[0][0],'The end of work')
 assert.equal(readings[52][0],'A date on the calendar')
 for(const [i,passage] of readings.entries()){
@@ -30,11 +30,11 @@ for(const [i,passage] of readings.entries()){
 // The daily rotation reaches every new reflection and none of the retired ones.
 const shown=new Set
 for(let n=0;n<366;n++)shown.add(+reading(n).match(/read\\((\\d+)\\)/)[1])
-assert.deepEqual([...shown].sort((a,b)=>a-b),Array.from({length:53},(_,i)=>i+53))
-read(105);assert.match(modal.innerHTML,/read\\(53\\)/)
+assert.deepEqual([...shown].sort((a,b)=>a-b),Array.from({length:90},(_,i)=>i+53))
+read(142);assert.match(modal.innerHTML,/read\\(53\\)/)
 read(20);assert.match(modal.innerHTML,/read\\(53\\)/)
-assert.equal(teachings.length,30)
-assert.equal(new Set(teachings.map(t=>t[4])).size,30)
+assert.equal(teachings.length,47)
+assert.equal(new Set(teachings.map(t=>t[4])).size,47)
 for(const [i,[title,tags,body,exercise,question,source]] of teachings.entries()){
  teaching(i)
  for(const words of [title,exercise,question,source,...body.map(p=>p.replace(/^>/,''))])assert.ok(words&&modal.innerHTML.includes(words),title)
