@@ -52,7 +52,7 @@ function home(){
  const gardenLink=n&&!simple?btn(icon('leaf')+' '+amount(n,'alcohol-free day')+icon('chevron'),'go(2)','gardenBtn'):''
  return `<section class="hero"><small>${pretty(today)}</small><h1>Good ${time}.</h1>${gardenLink}</section>
  <div class="daily">
-  <div class="dayColumn">${greeting()}${dayCard(simple)}</div>
+  <div class="dayColumn">${greeting()}${dayCard(simple)}${calmDoor()}</div>
   ${simple?'':`<div class="dayColumn">${habits?`<article class="habitCard"><small>Habits</small>${habits}</article>`:''}${suggestion()}</div>${keepsake()}`}
  </div>`
 }

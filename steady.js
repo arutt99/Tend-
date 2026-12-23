@@ -39,18 +39,23 @@ function calmRow(kind,action){
  const [name,time]=calmPractices[kind],helped=locked?'':easedBy(kind)
  return row(`<span>${name}<span class="sub">${time}${helped?' · '+helped:''}</span></span>`,action)
 }
+// Today opens the anxiety page in one tap.
+function calmDoor(){
+ return `<button class="calmDoor" onclick="helpWith('anxious')">${icon('wave')}<span>Feeling anxious?<span class="sub">Come here for a few minutes.</span></span>${icon('chevron')}</button>`
+}
 function calmHelp(){
- const both=aid.kind==='both'
+ const both=aid.kind==='both',helped=locked?'':easedBy('exhale')
  immerse(both?'Anxious and wanting a drink':'Anxious',`<h2>${both?'Start with the anxiety.':'Let’s take this slowly.'}</h2>
- <p>${both?'You don’t have to decide about the drink yet. See how you feel after a few minutes.':'You don’t have to make it go away. Pick one thing to do for the next few minutes.'}</p>
+ <p>${both?'You don’t have to decide about the drink yet. See how you feel after a few minutes.':'You don’t have to make it go away, and there’s nothing to figure out first.'}</p>
  ${both&&!locked&&hasPlan()?'<div class="prompt"><small>My first step</small><p class="preserve">'+esc(data.plan)+'</p></div>':''}
- ${locked?'':`<small>How strong is the anxiety? · Optional</small>${ratings('rateBefore',aid.before)}`}
+ ${btn(icon('wave')+' Breathe with me · 2 min',"sit(120,'exhale')",'primary')}
+ <p class="sub">${helped?helped+'. ':''}If closing your eyes or watching your breath makes it worse, walk or look around you instead.</p>
+ ${locked?'':`<small>How strong is it? · Optional</small>${ratings('rateBefore',aid.before)}`}
  <section class="calmList"><small>It’s in my body</small>
- ${calmRow('exhale',"sit(120,'exhale')")}${calmRow('release',"sit(120,'release')")}${calmRow('walk',"sit(300,'walk')")}</section>
+ ${calmRow('release',"sit(120,'release')")}${calmRow('walk',"sit(300,'walk')")}</section>
  <section class="calmList"><small>My thoughts are racing</small>
  ${calmRow('senses','senses(0)')}${calmRow('puzzle','stillLife(true)')}${calmRow('rain',"sit(300,'rain')")}</section>
  ${both?`<section class="calmList"><small>The urge is strong</small>${calmRow('wave','sit(90)')}${calmRow('delay',"sit(900,'delay')")}${row('Check in with the urge','after()')}</section>${ownWords()}`:''}
- <p class="sub">If closing your eyes or watching your breath makes it worse, walk or look around you instead.</p>
  <details><summary>When to get more help</summary><p>Call 911 or your local emergency number for chest pain, trouble breathing or fainting, or for confusion or a seizure. If you drink often and have recently cut down or stopped, shaking, sweating or a racing heart can be withdrawal. Get medical care right away.</p><p>If you’re thinking about hurting yourself, or need to talk to someone now, call or text 988 in the US.</p><a href="tel:988">Call 988</a></details>`)
 }
 const senseSteps=[['Five things you can see','Name them out loud or in your head. Small, dull things count.'],['Four things you can feel','Your feet on the floor. The fabric on your arm. Touch something nearby if you like.'],['Three things you can hear','Start with the farthest sound.'],['Two things you can smell','If there’s nothing, think of two smells you like.'],['One slow breath','Then look around the room again. Take as long as you want.']]

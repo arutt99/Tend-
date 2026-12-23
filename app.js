@@ -128,7 +128,7 @@ let locked=false,paintReady=true
 window.addEventListener("pagehide",()=>{if(secret)lock()})
 function lock(){
 locked=true;paintKey='';previewKey='';previewArt=null;finishSession();clearTimeout(toastTimer);$('[role=status]').textContent='';$('#art').replaceChildren?.();document.body.className='';modal.close();modal.innerHTML='';data=blank();secret=null;$('header').innerHTML=''
-main.innerHTML='<section class="page"><article><h2>Tend</h2><form onsubmit="event.preventDefault();unlock(false)"><input id="pw" type="password" autocomplete="current-password" aria-label="Passphrase" placeholder="Passphrase"><button class="primary">Unlock</button></form>'+row('Steady me','pause()')+row('Restore a backup','restore()')+'</article></section>'
+main.innerHTML='<section class="page"><article><h2>Tend</h2><form onsubmit="event.preventDefault();unlock(false)"><input id="pw" type="password" autocomplete="current-password" aria-label="Passphrase" placeholder="Passphrase"><button class="primary">Unlock</button></form>'+row('I feel anxious',"helpWith('anxious')")+row('Steady me','pause()')+row('Restore a backup','restore()')+'</article></section>'
 }
 async function unlock(importing){
 try{
