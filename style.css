@@ -330,6 +330,10 @@ dialog .habits{border-bottom:1px solid var(--line);margin:0 0 12px}
 .tally strong,.habit>span:first-of-type,.row>.sub{overflow-wrap:normal;flex-shrink:0}
 @media(max-width:365px){.habit>svg{display:none}.habitValue{font-size:14px}}
 /* Steady me */
+.calmDoor{width:100%;justify-content:flex-start;gap:14px;padding:16px var(--pad);border:1px solid #b8c9be;border-radius:var(--radius);background:var(--sage);color:var(--green);text-align:left;font-size:17px}
+.calmDoor>span{flex:1}
+.calmDoor .sub{display:block;font-weight:400}
+.calmDoor>svg:last-child{width:18px;height:18px}
 .aid{display:grid;gap:12px;margin:26px 0 20px}
 .aid .outline{background:#fffdf8e6;font-size:18px;min-height:60px}
 .ratings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0 6px}

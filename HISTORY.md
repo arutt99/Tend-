@@ -1,5 +1,9 @@
 # Tend development history
 
+## December 23, 2026 · Feeling anxious?
+
+Today, including simplified Today, has a **Feeling anxious?** button under the check-in that opens the anxiety page in one tap. The lock screen has one too, and needs no passphrase. The page now starts with **Breathe with me**, the same two-minute longer breath out, with the optional rating and other practices below it. Stored data is unchanged. Offline cache is now 19.
+
 ## December 22, 2026 · Steady me
 
 Craving help is now Steady me. It opens by asking whether you feel anxious, want a drink or both. The craving screen is unchanged behind **I want a drink**. Anxiety has six practices: a longer breath out, tightening and letting go, walking, noticing your surroundings, Still Life and a version of RAIN. An optional 0–10 rating before and after shows which ones ease it.
