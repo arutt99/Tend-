@@ -24,8 +24,8 @@ function bookmark(i){
 }
 function openReading(i){typeof i==='string'?teaching(+i.slice(1)):read(i)}
 function reading(n){
- const i=firstDaily+n%(readings.length-firstDaily),[title,text,,source]=readings[i]
- return `<article class="reading"><div class="row"><small>${icon('wave')}Daily reading</small>${book(i)}</div>
+ const i=daily[n%daily.length],[title,text,,source]=readings[i]
+ return `<article class="reading"><div class="row"><small>${icon('wave')}Daily reading · ${themeOf(i)}</small>${book(i)}</div>
  <h2>${title}</h2><p>${text}</p><div class="sub">${source}</div>${btn((data.days[today]?.responses?.[i]?'Read your response':'Reflect on this')+icon('arrow'),'read('+i+')','link')}</article>`
 }
 function earlierResponse(i,k){
@@ -35,13 +35,13 @@ function earlierResponse(i,k){
  return `<details class="previous"><summary>What you wrote on ${label}</summary><p class="preserve">${esc(data.days[last].responses[i])}</p></details>`
 }
 function read(i){
- const [title,text,,source,related]=readings[i],next=i+1<readings.length?i+1:firstDaily
- show('Reading',`<div class="row"><h2>${title}</h2>${book(i)}</div><blockquote>${text}</blockquote>${source?'<div class="sub">'+source+'</div>':''}
+ const [title,text,,source,related]=readings[i],next=daily[(daily.indexOf(+i)+1)%daily.length],theme=themeOf(i)
+ show(theme?'Reading · '+theme:'Reading',`<div class="row"><h2>${title}</h2>${book(i)}</div><blockquote>${text}</blockquote>${source?'<div class="sub">'+source+'</div>':''}
  ${questionFor(i)}
  ${btn(icon('bell')+' Sit with this for a minute',`sit(60,'silent',()=>{finishSession();read(${i})})`,'outline')}
  ${i===12?btn(icon('bell')+' Ring the bell','ring()','link'):''}
  ${related==null?'':row('<span><span class="sub">A longer reading</span><br>'+teachings[related][0]+'</span>',`teaching(${related})`)}
- ${row('Next reading',`read(${i<firstDaily?firstDaily:next})`)}`)
+ ${row('Next reading',`read(${next})`)}`)
 }
 function questionFor(i){
  return `${earlierResponse(i,today)}
@@ -96,7 +96,7 @@ function practicePage(){
  }else{
   contents=reading(indexDay())+shelves()+
    `<details class="panel"><summary>A week with craving</summary><p class="sub">Seven of the longer readings, one for each day. Start whenever you like, and pick up where you left off if you miss one.</p>${cravingWeek.map((n,i)=>row(`<span><span class="sub">Day ${i+1}</span><br>${teachings[n][0]}</span>`,`teaching(${n})`)).join('')}</details>
-   <details class="panel"><summary>All ${readings.length-firstDaily} daily reflections</summary>${readings.slice(firstDaily).map(([t],i)=>row(t,'read('+(firstDaily+i)+')')).join('')}</details>
+   <details class="panel"><summary>All ${daily.length} daily reflections</summary>${dailyThemes.map(([theme,ids])=>'<h3>'+theme+'</h3>'+ids.map(i=>row(readings[i][0],'read('+i+')')).join('')).join('')}</details>
    <details class="panel"><summary>Short passages and kōans</summary>${wisdom.map(([author,t],i)=>listRow(t,author,'','wisdomPage('+i+')')).join('')}</details>
    <details class="panel"><summary>From the Dhammapada</summary>${verses.map(([v,n])=>'<blockquote>“'+v+'”</blockquote><p class="sub">F. Max Müller · verse '+n+'</p>').join('')}${link('Read the public-domain translation','https://www.gutenberg.org/files/2017/2017-h/2017-h.htm')}</details>`
  }
