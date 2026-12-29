@@ -15,24 +15,35 @@ const box={artCalls,Image:class {},Path2D:class {},document:{createElement:()=>c
 const test=vm.runInNewContext(scripts.join('\n')+`
 ;(async()=>{
 await pending
-assert.equal(readings.length,143)
-assert.equal(firstDaily,53)
-assert.equal(new Set(readings.map(r=>r[2])).size,143)
+assert.equal(readings.length,189)
+assert.equal(new Set(readings.map(r=>r[2])).size,189)
 assert.equal(readings[0][0],'The end of work')
 assert.equal(readings[52][0],'A date on the calendar')
 for(const [i,passage] of readings.entries()){
  read(i)
  assert.ok(modal.innerHTML.includes(passage[2]))
- if(i<firstDaily)continue
+ if(i<53)continue
  assert.ok(passage[3]&&modal.innerHTML.includes(passage[3]),passage[0])
  assert.ok(passage[4]==null||teachings[passage[4]],passage[0])
 }
-// The daily rotation reaches every new reflection and none of the retired ones.
-const shown=new Set
-for(let n=0;n<366;n++)shown.add(+reading(n).match(/read\\((\\d+)\\)/)[1])
-assert.deepEqual([...shown].sort((a,b)=>a-b),Array.from({length:90},(_,i)=>i+53))
-read(142);assert.match(modal.innerHTML,/read\\(53\\)/)
-read(20);assert.match(modal.innerHTML,/read\\(53\\)/)
+// The daily rotation reaches every themed reading once, says why it's there, and never shows a retired one.
+assert.equal(readings[55][0],'A few changes')
+assert.ok(!daily.includes(55)&&daily.every(i=>i>=53&&readings[i]))
+assert.equal(new Set(daily).size,daily.length)
+for(let i=143;i<readings.length;i++)assert.ok(daily.includes(i),readings[i][0])
+for(const [n,i] of daily.entries()){
+ const card=reading(n)
+ assert.equal(+card.match(/read\\((\\d+)\\)/)[1],i)
+ assert.ok(themeOf(i)&&card.includes('Daily reading · '+themeOf(i)))
+ read(i)
+ assert.ok(modal.innerHTML.includes('Reading · '+themeOf(i)))
+ assert.ok(modal.innerHTML.includes('read('+daily[(n+1)%daily.length]+')'))
+}
+// Retired readings still open with their original text, then lead back into the rotation.
+for(const i of [20,55]){
+ read(i)
+ assert.ok(modal.innerHTML.includes(readings[i][1])&&modal.innerHTML.includes('read('+daily[0]+')'))
+}
 assert.equal(teachings.length,47)
 assert.equal(new Set(teachings.map(t=>t[4])).size,47)
 for(const [i,[title,tags,body,exercise,question,source]] of teachings.entries()){

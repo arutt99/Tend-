@@ -1,5 +1,11 @@
 # Tend development history
 
+## December 29, 2026 · Why this reading
+
+The daily reflections had been chosen as good Zen stories and never checked against what Tend is for. Many had no visible connection to drinking, habits or anxiety. Each of the 90 was reread with one test: could someone drinking less, steadying anxiety or breaking a habit tell from the card alone why it's there? 34 stayed and 56 left the rotation. 46 new ones come from passages on craving, addiction, fear and starting over in the same books, and one early discourse. Quotations from the books were checked by script against the source texts.
+
+Each reflection now belongs to Craving, Habits, Anxiety, Hard days or Starting again. The card names the theme, Practice groups the full list by it, and the themes are mixed evenly through the 80-day rotation. New reflections use IDs 143–188. Retired ones keep their IDs, so saved answers and bookmarks open their original text. Stored data is unchanged. Offline cache is now 20.
+
 ## December 23, 2026 · Feeling anxious?
 
 Today, including simplified Today, has a **Feeling anxious?** button under the check-in that opens the anxiety page in one tap. The lock screen has one too, and needs no passphrase. The page now starts with **Breathe with me**, the same two-minute longer breath out, with the optional rating and other practices below it. Stored data is unchanged. Offline cache is now 19.
