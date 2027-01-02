@@ -8,6 +8,8 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -212,13 +214,40 @@ def run(browser, server):
             tab(name)
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (width, name)
     print("Passed navigation and horizontal overflow checks at five widths")
+    # Free writing saves without a button, and exports as a Word document.
+    tab("Today")
+    main.get_by_role("button", name="Write in my journal").tap()
+    sheet.locator("textarea").fill("A long <day> & a good one.\nSlept well.")
+    close()
+    assert state()["days"][day]["thoughts"][0]["words"].startswith("A long <day>")
+    tab("Journal")
+    expect(main).to_contain_text("A long <day> & a good one.")
+    page.evaluate("navigator.canShare=()=>false")
+    tap("Export my journal to Word", main)
+    with page.expect_download() as download:
+        tap("Save document", sheet)
+    assert download.value.suggested_filename == "Tend journal 2027-05.docx"
+    with ZipFile(download.value.path()) as doc:
+        assert doc.testzip() is None
+        for name in doc.namelist():
+            ElementTree.fromstring(doc.read(name))
+        words = doc.read("word/document.xml").decode()
+    assert "A long &lt;day&gt; &amp; a good one." in words and "An easy day" in words
+    assert "Meat" not in words and "I drank" not in words
+    close()
+    print("Passed free writing and Word export")
     tab("Today")
     tap("Settings")
     tap("Set a passphrase")
     sheet.locator("#pw").fill("synthetic passphrase")
     sheet.locator("#again").fill("synthetic passphrase")
     tap("Enable encryption")
-    tap("Lock now")
+    expect(sheet.get_by_role("button", name="Lock now")).to_be_visible()
+    close()
+    # Locking mid-sentence keeps what was typed.
+    main.get_by_role("button", name="Write in my journal").tap()
+    sheet.locator("textarea").fill("Interrupted")
+    page.evaluate("lock()")
     tap("I feel anxious", main)
     sheet.get_by_role("button", name="Breathe with me").tap()
     expect(sheet.locator("#step")).to_have_text("Breathe in")
@@ -236,6 +265,7 @@ def run(browser, server):
     main.locator("#pw").fill("synthetic passphrase")
     tap("Unlock")
     expect(main.locator(".intention")).to_contain_text(intention)
+    assert state()["days"][day]["thoughts"][1]["words"] == "Interrupted"
     assert state()["days"][yesterday]["drink"] == 0
     assert state()["reviews"]["2027-05"][0] == "An easy day"
     assert not errors, errors

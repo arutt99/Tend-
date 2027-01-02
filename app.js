@@ -106,6 +106,7 @@ return pending
 function settings(){
 show('Tend',`<h2>Settings</h2>${simpleToggle()}${row('Customize habits','careOptions()')}<p>Check-ins and notes stay in this browser. Clearing site data can erase them. No accounts, analytics or automatic sync.</p>
 ${secret?row('Lock now','lock()')+row('Download encrypted backup','backup()'):row('Set a passphrase','protect()')}
+${row('Export journal to Word','exportMenu(monthOf(today))')}
 ${row('Restore encrypted backup','restore()')}
 <p class="sub">${secret?'Encrypted on this device. Locks when hidden.':'Unlocked. Anyone with access to this browser or scripts on this web origin may read your data. Set a passphrase for encryption.'} Use a dedicated web origin. External links open other services.</p><p class="sub">Through December 31, 2026, entries are for practice. A new calendar opens each January 1, using local time. Your words and bookmarks carry over. Use the Garden tab to revisit previous years.</p>`)
 }
@@ -125,9 +126,9 @@ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{typ
 }
 function restore(){show('Restore','<h2>Open a backup</h2><p>This replaces all entries and the passphrase on this device. Make a backup first.</p><input type="file" id="file" aria-label="Encrypted backup"><input type="password" id="pw" placeholder="Backup passphrase" aria-label="Backup passphrase">'+btn('Restore','unlock(true)','primary'))}
 let locked=false,paintReady=true
-window.addEventListener("pagehide",()=>{if(secret)lock()})
+window.addEventListener("pagehide",()=>{flushThought();if(secret)lock()})
 function lock(){
-locked=true;paintKey='';previewKey='';previewArt=null;finishSession();clearTimeout(toastTimer);$('[role=status]').textContent='';$('#art').replaceChildren?.();document.body.className='';modal.close();modal.innerHTML='';data=blank();secret=null;$('header').innerHTML=''
+flushThought();draft=null;locked=true;paintKey='';previewKey='';previewArt=null;finishSession();clearTimeout(toastTimer);$('[role=status]').textContent='';$('#art').replaceChildren?.();document.body.className='';modal.close();modal.innerHTML='';data=blank();secret=null;$('header').innerHTML=''
 main.innerHTML='<section class="page"><article><h2>Tend</h2><form onsubmit="event.preventDefault();unlock(false)"><input id="pw" type="password" autocomplete="current-password" aria-label="Passphrase" placeholder="Passphrase"><button class="primary">Unlock</button></form>'+row('I feel anxious',"helpWith('anxious')")+row('Steady me','pause()')+row('Restore a backup','restore()')+'</article></section>'
 }
 async function unlock(importing){
@@ -146,6 +147,7 @@ if(today!==key(new Date())){today=key(new Date());year=+today.slice(0,4);month=+
 else if(!locked&&!page&&!modal.open&&homeHour!==new Date().getHours())render()
 }
 document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)flushThought()
  if(document.hidden&&secret)lock()
  else if(!document.hidden)rollover()
 })
@@ -169,6 +171,7 @@ window.addEventListener('message',event=>{
 })
 modal.onclose=()=>{
  if(modal.open)return
+ endThought()
  if(modal.className==='miniature'){modal.innerHTML='';modal.className=''}
  finishSession();aid={}
 }

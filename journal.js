@@ -49,11 +49,53 @@ function weekReview(k){
  return '<p>'+amount(logged.filter(x=>data.days[x].drink===0).length,'alcohol-free day')+' across '+amount(logged.length,'check-in')+' this week.</p>'+
  (notes.length?'<details><summary>Notes from this week</summary>'+notes.map(x=>'<p class="preserve">'+esc(data.days[x].note)+'</p>').join('')+'</details>':'')
 }
+// Free writing. A day can hold several entries, saved while you type so locking or closing never loses words.
+let draft=null,draftTimer=null
+function thoughtTitle(x){
+ return x.at?'Journal · '+new Date('2027-01-01T'+x.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Journal'
+}
+function writeThought(k,i=-1){
+ if(!editable(k)||locked)return
+ endThought()
+ const now=new Date(),x=data.days[k]?.thoughts?.[i]||(k===today?{at:pad(now.getHours())+':'+pad(now.getMinutes()),words:''}:{words:''})
+ show(pretty(k)+', '+k.slice(0,4),`<h2>${i<0?'What’s on your mind?':thoughtTitle(x)}</h2><textarea id="thought" class="freewrite" maxlength="50000" aria-label="Journal entry" placeholder="Start anywhere." oninput="keepThought(this.value)">${esc(x.words)}</textarea><p class="sub">Saves as you write.</p>${btn('Done','modal.close()','primary')}${i<0?'':btn('Remove entry','removeThought()','link')}`)
+ draft={k,x}
+}
+function keepThought(words){
+ if(!draft||locked)return
+ const {k,x}=draft,d=data.days[k]??={},list=d.thoughts??=[],at=list.indexOf(x)
+ x.words=words
+ if(words.trim()&&at<0)list.push(x)
+ else if(!words.trim()&&at>=0)list.splice(at,1)
+ if(!list.length)delete d.thoughts
+ if(!Object.keys(d).length)delete data.days[k]
+ clearTimeout(draftTimer);draftTimer=setTimeout(flushThought,600)
+}
+function flushThought(){
+ if(draftTimer==null)return
+ clearTimeout(draftTimer);draftTimer=null;save()
+}
+function endThought(){
+ if(!draft)return
+ flushThought();draft=null
+ if(!locked)render()
+}
+function removeThought(){
+ if(!confirm('Remove this entry?'))return
+ keepThought('');modal.close()
+}
+function thoughtRows(k){
+ return (data.days[k]?.thoughts||[]).map((x,i)=>row(`<span><span class="sub">${thoughtTitle(x)}</span><span class="excerpt">${esc(x.words)}</span></span>`,`writeThought('${k}',${i})`)).join('')
+}
+function journalDoor(){
+ return `<button class="calmDoor journalDoor" onclick="writeThought('${today}')">${icon('edit')}<span>Write in my journal<span class="sub">Whatever’s on your mind.</span></span>${icon('chevron')}</button>`
+}
 // Every kind of writing starts from this one menu.
 function writeMenu(){
  const d=data.days[today]||{},week=sunday()
  const action=t=>row(titles[t]+(d[t]?' · Saved':''),"entry('"+today+"','"+t+"')")
  show('Write','<h2>What’s on your mind?</h2>'+
+ row('Write freely',"writeThought('"+today+"')")+
  row(d.note?'Edit today’s note':'A note about today',"note('"+today+"')")+
  action('morning')+action('evening')+(d.drink===1||d.again?action('again'):'')+
  (week<'2027'&&today>='2027'?'':row('Sunday reflection'+(week===today?'':' · '+date(week).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+(data.days[week]?.weekly?' · Saved':''),"entry('"+week+"','weekly')"))+
@@ -64,13 +106,13 @@ function switchJournal(s){journalShelf=s;render();scrollTo(0,0)}
 function journalPage(){
  const contents=journalShelf==='My why'?whyPanel():journalShelf==='Letters'?letterCard()+postBox():journalEntries()
  return `<section class="page stack"><div class="row"><h1>Journal</h1>${btn(icon('edit')+' Write','writeMenu()','primary')}</div>
- ${segments(['Entries','Letters','My why'],journalShelf,'switchJournal')}${contents}</section>`
+ ${segments(['Entries','Letters','My why'],journalShelf,'switchJournal')}${contents}${btn('Export my journal to Word',`exportMenu('${monthOf(today)}')`,'outline')}</section>`
 }
 function journalEntries(){
  const months=[...new Set([monthOf(today),...[data.days,data.care,data.reviews,data.sitting].flatMap(o=>Object.keys(o||{}).map(monthOf))])].filter(m=>editable(m+'-01')).sort().reverse()
  return months.map((m,i)=>{
   const rows=journalList(m),body=rows.slice(0,5).join('')+(rows.length>5?`<details><summary>Show ${rows.length-5} more</summary>${rows.slice(5).join('')}</details>`:'')+
-   row((data.reviews?.[m]?'Monthly review · Saved':'Review this month'),`lookBack('${m}')`)
+   row((data.reviews?.[m]?'Monthly review · Saved':'Review this month'),`lookBack('${m}')`)+(rows.length||data.reviews?.[m]?row('Export to Word',`exportMenu('${m}')`):'')
   return i?`<details class="panel"><summary>${monthTitle(m)}</summary>${body}</details>`:
    `<article><small>${monthTitle(m)}</small>${rows.length?'':'<p>Your notes, reflections and reading responses will gather here.</p>'}${body}</article>`
  }).join('')
