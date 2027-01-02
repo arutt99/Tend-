@@ -20,7 +20,7 @@ function pickMonth(m){
 function changeHistory(s){historyMode=s;render()}
 function hasWriting(k){
  const d=data.days[k]||{}
- return !!(d.note||Object.keys(titles).some(t=>d[t]?.some(Boolean))||Object.values(d.responses||{}).some(Boolean))
+ return !!(d.note||d.thoughts?.length||Object.keys(titles).some(t=>d[t]?.some(Boolean))||Object.values(d.responses||{}).some(Boolean))
 }
 function dayState(k){return ['yes','no'][data.days[k]?.drink]||''}
 function monthDays(y,m){
@@ -63,7 +63,7 @@ function gardenPage(){
 }
 function journalList(m,preview=false){
  return Object.keys(data.days).filter(k=>editable(k)&&hasWriting(k)&&monthOf(k)===m).sort().reverse().map(k=>{
-  const d=data.days[k],excerpt=d.note||d.evening?.[0]||d.morning?.[0]||Object.values(d.responses||{}).find(Boolean)||d.again?.find(Boolean)||d.weekly?.find(Boolean)
+  const d=data.days[k],excerpt=d.thoughts?.[0].words||d.note||d.evening?.[0]||d.morning?.[0]||Object.values(d.responses||{}).find(Boolean)||d.again?.find(Boolean)||d.weekly?.find(Boolean)
   if(preview)return `<p class="preserve"><span class="sub">${pretty(k)}</span><br>${esc(excerpt||'')}</p>`
   return row(`<span><span class="sub">${pretty(k)}</span><span class="excerpt">${esc(excerpt||'')}</span></span>`,`editDay('${k}')`)
  })

@@ -18,7 +18,7 @@ function choices(k){
 function check(k){
  const d=data.days[k]||{},logged=d.drink!=null
  return `<div class="row"><small>Alcohol check-in</small>${logged?btn('Undo check-in',`mark('${k}',null)`,'link sub'):''}</div><h3>${k===today?'How was today?':'How was this day?'}</h3>
- ${choices(k)}<div class="detailActions">${btn(icon('edit')+(d.note?'Read or edit note':'Add a note'),`note('${k}')`,'link')}${dailyExtras(k)}</div>${habitRows(k,true)}${dayConnections(k)}`
+ ${choices(k)}<div class="detailActions">${btn(icon('edit')+(d.note?'Read or edit note':'Add a note'),`note('${k}')`,'link')}${dailyExtras(k)}</div>${thoughtRows(k)}${row(icon('edit')+'Write a journal entry',`writeThought('${k}')`)}${habitRows(k,true)}${dayConnections(k)}`
 }
 function dayConnections(k){
  const d=data.days[k]||{},extra=[]
@@ -52,7 +52,7 @@ function home(){
  const gardenLink=n&&!simple?btn(icon('leaf')+' '+amount(n,'alcohol-free day')+icon('chevron'),'go(2)','gardenBtn'):''
  return `<section class="hero"><small>${pretty(today)}</small><h1>Good ${time}.</h1>${gardenLink}</section>
  <div class="daily">
-  <div class="dayColumn">${greeting()}${dayCard(simple)}${calmDoor()}</div>
+  <div class="dayColumn">${greeting()}${dayCard(simple)}${simple?'':journalDoor()}${calmDoor()}</div>
   ${simple?'':`<div class="dayColumn">${habits?`<article class="habitCard"><small>Habits</small>${habits}</article>`:''}${suggestion()}</div>${keepsake()}`}
  </div>`
 }
